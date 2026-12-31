@@ -258,6 +258,42 @@ dialog.ancho { width: min(56rem, calc(100vw - 1.5rem)); }
 @media (max-width: 860px) { .vistas { order: -1; } }
 @media (max-width: 480px) { .utiles { grid-template-columns: repeat(4, 1fr); } .inicio .boton { padding-inline: 1rem; } #estado-guardado { font-size: .875rem; } }
 
+/* Técnica y telar */
+.tejido { display: flex; align-items: center; gap: .6rem; color: var(--tinta-suave); }
+.tejido .campo { width: auto; color: var(--tinta); }
+#tec-nota { max-width: 80ch; margin-bottom: 0; }
+#d-piezas legend { padding: 0; font-weight: 500; }
+#d-piezas .par { flex-wrap: wrap; gap: 0 1.25rem; }
+#con-nota { margin: .5rem 0 0; }
+#piezas h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; font-weight: 500; }
+#piezas h3 + p { margin: 0 0 .75rem; }
+.panel-tela, .tira { display: none; }
+[data-tecnica=tela] .panel-tela, [data-tecnica=tela] .tira { display: block; }
+div.panel-tela { margin: .25rem 0 1.5rem; }
+.panel-tela .linea { margin-top: .75rem; }
+.repetir { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-top: .5rem; }
+.repetir label { display: flex; align-items: center; gap: .5rem; }
+.repetir #t-cuantos { width: 3.5rem; }
+.repetir #t-donde { width: auto; max-width: 100%; }
+#montaje { margin: .25rem 0 0; padding-left: 1.1rem; }
+#montaje li { margin-bottom: .4rem; }
+.hoja { grid-template-columns: max-content max-content max-content; }
+.hoja > .arriba { grid-area: 1 / 2; position: sticky; top: 0; z-index: 2; background: var(--fondo); padding-left: 2px; }
+.hoja > .lado { grid-area: 2 / 1; position: sticky; left: 0; z-index: 1; background: var(--fondo); padding: 8px 6px 0 0; }
+.hoja > #grafico { grid-area: 2 / 2; }
+.hoja > .num-filas { grid-area: 2 / 3; }
+.hoja > .num-puntos { grid-area: 3 / 2; }
+.hoja > .esquina { grid-area: 3 / 3; }
+.tira canvas { touch-action: none; cursor: crosshair; }
+.tira span { display: block; font-size: .8125rem; line-height: 1.5; color: var(--tinta-suave); }
+.hoja > .arriba span { position: sticky; left: 0; width: max-content; max-width: 16rem; }
+[data-tecnica=tela] .hoja > .lado { display: flex; gap: 2px; }
+.lado span { writing-mode: vertical-rl; rotate: 180deg; text-align: right; }
+[data-tecnica=tela] :is(.con-motivo, #nota-rep, #caja-entera, .medir > span, label[for^=rep-], #caja-forma, #forma-nota) { display: none; }
+[data-tecnica=tela] .medir { grid-template-columns: 1fr 1fr; }
+[data-tecnica=tela] #herramientas label:not(:has([value=columna], [value=fila], [value=cuentagotas], [value=mover])) { display: none; }
+[data-tecnica=tapiz] :is(#caja-forma, #forma-nota) { display: none; }
+
 /* Formas */
 #forma-nota:not(:empty) { margin: .5rem 0 1rem; }
 .ajuste { margin-top: 1rem; }
@@ -384,19 +420,21 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 <main>
   <section class="guia" id="guia" aria-label="Cómo empezar" hidden>
     <ol>
-      <li><strong>Elige qué vas a tejer</strong><span>Con «Empezar una pieza» se abre un gráfico limpio: un gorro, un canesú, un chal…</span></li>
-      <li><strong>Dibuja</strong><span>Elige un color y una herramienta, y toca el gráfico. O coloca un motivo ya hecho. El tejido se ve al momento.</span></li>
+      <li><strong>Elige qué vas a tejer</strong><span>Con «Empezar una pieza» eliges agujas, crochet o telar, y qué hacer: un gorro, un chal, una tela…</span></li>
+      <li><strong>Dibuja</strong><span>Elige un color y una herramienta, y toca el gráfico. O coloca un motivo ya hecho. En telar, das color a los hilos. El tejido se ve al momento.</span></li>
       <li><strong>No te preocupes por guardar</strong><span>Se guarda solo, en «Mis diseños». Si algo sale mal, «Deshacer» va paso a paso e «Historial» te deja volver a cualquier momento.</span></li>
     </ol>
     <button class="boton discreto" id="guia-fin" type="button">Entendido</button>
   </section>
   <div class="inicio">
     <input class="campo" id="nombre" type="text" autocomplete="off" placeholder="Ponle nombre a tu diseño" aria-label="Nombre del diseño">
+    <label class="tejido" for="tecnica">Se teje con <select class="campo" id="tecnica"><option value="agujas">Dos agujas</option><option value="crochet">Crochet</option><option value="tela">Telar: rayas y cuadros</option><option value="tapiz">Telar: tapiz</option></select></label>
     <div class="grupo">
       <button class="boton principal" id="empezar-pieza" type="button" aria-haspopup="dialog">Empezar una pieza</button>
       <button class="boton" id="mis-disenos" type="button" aria-haspopup="dialog">Mis diseños</button>
     </div>
   </div>
+  <p class="nota" id="tec-nota"></p>
   <div class="mando">
     <div class="grupo">
       <button class="boton discreto" id="deshacer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg>Deshacer</button>
@@ -453,6 +491,18 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
       <button class="boton discreto" id="s-motivo" type="button">Guardar como motivo</button>
       <p class="nota" id="s-ayuda"></p>
     </div>
+    <div class="panel-tela">
+      <div class="grupo">
+        <button class="boton" id="elegir-secuencia" type="button" aria-haspopup="dialog">Elegir rayas o cuadros</button>
+      </div>
+      <label class="linea" for="ligamento">Cómo se cruzan <select class="campo" id="ligamento"></select></label>
+      <div class="repetir">
+        <label for="t-cuantos">Repetir los primeros <input class="campo" id="t-cuantos" type="number" min="1" max="200" value="8" inputmode="numeric"></label>
+        <label for="t-donde"><span class="solo-lector">Dónde</span><select class="campo" id="t-donde"><option value="urdimbre">hilos, en la urdimbre</option><option value="trama">pasadas, en la trama</option><option value="dos">hilos, en urdimbre y trama</option></select></label>
+        <button class="boton" id="t-repetir" type="button">Repetir</button>
+      </div>
+      <p class="error" id="t-error" role="alert"></p>
+    </div>
     <div class="con-motivo"><button class="boton" id="elegir-motivo" type="button" aria-haspopup="dialog">Colocar un motivo</button></div>
     </div>
     <div id="colocar" role="group" aria-label="Colocar el motivo" hidden>
@@ -475,6 +525,8 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 
     <div class="marco" id="marco">
       <div class="hoja">
+        <div class="tira arriba"><span>Urdimbre: toca o arrastra para dar color</span><canvas id="tira-urdimbre" role="img" aria-label="Color de cada hilo de urdimbre"></canvas></div>
+        <div class="tira lado"><span>Trama</span><canvas id="tira-trama" role="img" aria-label="Color de cada pasada de trama"></canvas></div>
         <canvas id="grafico" tabindex="0" role="application" aria-label="Gráfico de punto" aria-describedby="teclas"></canvas>
         <div class="num-filas"><canvas id="num-filas" aria-hidden="true"></canvas></div>
         <div class="num-puntos"><canvas id="num-puntos" aria-hidden="true"></canvas></div>
@@ -491,6 +543,7 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
       <summary>Cómo se usa</summary>
       <p class="nota">Cada celda es un punto. La fila 1 está abajo y el punto 1 a la derecha. En pantalla táctil, pinta con un dedo y usa dos para ampliar o desplazar el gráfico.</p>
       <p><button class="boton discreto" id="ver-guia" type="button">Ver los primeros pasos</button></p>
+      <p class="nota">En «Telar: rayas y cuadros» no se pinta celda a celda: das color a los hilos en la tira de arriba (urdimbre) y en la de la izquierda (trama). En los demás tejidos, sí.</p>
       <p class="nota">«Fila» y «Columna» pintan la línea entera. Con «Seleccionar» eliges una zona para copiarla, repetirla o guardarla como motivo. «Espejo» pinta a la vez en el lado contrario. Los gorros y canesús se giran arrastrándolos.</p>
       <p class="nota" id="teclas">Con teclado y el gráfico enfocado: flechas para moverte, Espacio o Intro para pintar, Mayúsculas y flechas para pintar mientras avanzas, números del 1 al 8 para elegir color, Inicio y Fin para ir a los extremos de la fila. Control Z deshace y Control Mayúsculas Z rehace.</p>
     </details>
@@ -553,21 +606,21 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 
     <details class="banda" open>
       <summary><h2>Cuadrícula</h2></summary>
-      <label class="linea" for="forma">Forma <select class="campo" id="forma"></select></label>
+      <label class="linea" id="caja-forma" for="forma">Forma <select class="campo" id="forma"></select></label>
       <p class="nota" id="forma-nota"></p>
       <form id="form-dims" novalidate>
         <div class="medir">
-          <label for="columnas">Puntos <input class="campo" id="columnas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
+          <label for="columnas"><span id="l-columnas">Puntos</span> <input class="campo" id="columnas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
           <span aria-hidden="true">×</span>
           <label for="rep-horizontal">Repeticiones a lo ancho <input class="campo" id="rep-horizontal" type="number" min="1" max="40" step="1" inputmode="numeric" autocomplete="off" aria-describedby="nota-rep error-rep"></label>
-          <label for="filas">Filas <input class="campo" id="filas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
+          <label for="filas"><span id="l-filas">Filas</span> <input class="campo" id="filas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
           <span aria-hidden="true">×</span>
           <label for="rep-vertical">Repeticiones a lo alto <input class="campo" id="rep-vertical" type="number" min="1" max="40" step="1" inputmode="numeric" autocomplete="off" aria-describedby="nota-rep error-rep"></label>
         </div>
         <p class="error" id="error-dims" role="alert"></p>
         <p class="error" id="error-rep" role="alert"></p>
         <button class="boton" type="submit">Aplicar tamaño</button>
-        <p class="nota" id="nota-dims">Puntos y filas: de 2 a 200, al pulsar «Aplicar tamaño». Se añade o recorta por arriba y por la izquierda.</p>
+        <p class="nota" id="nota-dims">De 2 a 200 de cada uno, al pulsar «Aplicar tamaño». Se añade o recorta por arriba y por la izquierda.</p>
         <p class="nota" id="nota-rep">Repeticiones: de 1 a 40, contando el motivo original. Se aplican al momento.</p>
       </form>
       <label class="linea ajuste" for="cuello" id="caja-cuello" hidden>Puntos del cuello, en % de la base <input class="campo" id="cuello" type="number" min="20" max="90" step="1" inputmode="numeric" autocomplete="off"></label>
@@ -578,6 +631,10 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
       </div>
       <p class="error" id="error-forma" role="alert"></p>
       <label class="linea ajuste" for="vuelta" id="caja-vuelta" hidden>Borde doblado (vueltas) <input class="campo" id="vuelta" type="number" min="0" max="40" step="1" inputmode="numeric" autocomplete="off"></label>
+      <details class="panel-tela" open>
+        <summary>Cómo montarlo</summary>
+        <ul id="montaje"></ul>
+      </details>
       <div class="ajuste" id="caja-entera">
         <button class="boton" id="pieza-entera" type="button">Convertir en pieza entera</button>
         <p class="nota">Une todas las repeticiones en un solo gráfico, para dibujar cada parte de forma distinta.</p>
@@ -600,10 +657,10 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 
     <details class="banda" open>
       <summary><h2>Muestra</h2></summary>
-      <p class="nota">Opcional. Cuenta los puntos y las filas que entran en 10 cm de tu muestra de tensión.</p>
+      <p class="nota">Opcional. Teje una muestra y cuenta cuántos entran en 10 cm, a lo ancho y a lo alto. Así se calculan las medidas.</p>
       <div class="tension">
-        <label for="g-puntos"><input class="campo" id="g-puntos" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> puntos</label>
-        <label for="g-filas"><input class="campo" id="g-filas" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> filas</label>
+        <label for="g-puntos"><input class="campo" id="g-puntos" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> <span id="l-g-puntos">puntos</span></label>
+        <label for="g-filas"><input class="campo" id="g-filas" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> <span id="l-g-filas">filas</span></label>
       </div>
       <p class="error" id="error-muestra" role="alert"></p>
       <p id="medidas"></p>
@@ -759,6 +816,15 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <button class="boton discreto" id="cerrar-piezas" type="button">Cerrar</button>
   </div>
   <p class="nota">Abre un gráfico limpio con tus colores. El que tienes ahora queda en «Mis diseños». Las medidas se cambian después en Cuadrícula.</p>
+  <fieldset>
+    <legend>¿Con qué vas a tejer?</legend>
+    <div class="par">
+      <label><input type="radio" name="con" value="agujas" checked><span>Dos agujas</span></label>
+      <label><input type="radio" name="con" value="crochet"><span>Crochet</span></label>
+      <label><input type="radio" name="con" value="telar"><span>Telar</span></label>
+    </div>
+  </fieldset>
+  <p class="nota" id="con-nota"></p>
   <ul id="piezas"></ul>
 </dialog>
 
@@ -779,6 +845,15 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
   </div>
   <p class="nota">Lo último, primero. Toca un paso para volver a él. Los posteriores siguen aquí hasta que cambies algo.</p>
   <ul class="tarjetas" id="pasos"></ul>
+</dialog>
+
+<dialog id="d-secuencias" class="ancho" aria-labelledby="t-secuencias">
+  <div class="cabecera">
+    <h2 id="t-secuencias">Rayas y cuadros</h2>
+    <button class="boton discreto" id="cerrar-secuencias" type="button">Cerrar</button>
+  </div>
+  <p class="nota">Pone color a los hilos con tu paleta, sin cambiar el tamaño de la tela. Después puedes retocar cualquier hilo.</p>
+  <ul class="tarjetas" id="secuencias"></ul>
 </dialog>
 
 <dialog id="d-nombre" aria-labelledby="t-nombre">
@@ -847,13 +922,33 @@ globalThis.Motivo = (() => {
   const repeticionValida = (n) => Number.isInteger(n) && n >= 1 && n <= LIMITES.maxRepeticion;
 
   // «lanas» guarda el nombre de la lana de cada color de la paleta, en el mismo orden.
-  function crearDiseno({ columnas, filas, paleta, nombre = '', descripcion = '', lanas = [], repeticion = REPETICION, forma = 'rectangulo', cuello = 45, gajos = 1, vuelta = 0, cortes = null }) {
+  function crearDiseno({ columnas, filas, paleta, nombre = '', descripcion = '', lanas = [], repeticion = REPETICION, forma = 'rectangulo', cuello = 45, gajos = 1, vuelta = 0, cortes = null, tecnica = 'agujas', tela = null }) {
     if (!dimensionValida(columnas) || !dimensionValida(filas)) throw new RangeError('Dimensiones no válidas');
-    return { nombre, descripcion, columnas, filas, paleta: [...paleta], lanas: paleta.map((_, i) => lanas[i] ?? ''), celdas: Array(columnas * filas).fill(0), muestra: { puntos: null, filas: null }, repeticion: { ...repeticion }, forma, cuello, gajos, vuelta, cortes };
+    const d = { nombre, descripcion, columnas, filas, paleta: [...paleta], lanas: paleta.map((_, i) => lanas[i] ?? ''), celdas: Array(columnas * filas).fill(0), muestra: { puntos: null, filas: null }, repeticion: { ...repeticion }, forma, cuello, gajos, vuelta, cortes, tecnica };
+    return tecnica === 'tela' ? retejer({ ...d, tela: { ligamento: tela?.ligamento ?? 'tafetan', urdimbre: hilosHasta(tela?.urdimbre ?? [0], columnas), trama: hilosHasta(tela?.trama ?? [1], filas) } }) : d;
   }
   const colorEn = (d, x, y) => d.celdas[y * d.columnas + x];
 
+  // Telar con los dos hilos a la vista: se guarda el color de cada hilo y las celdas se calculan.
+  // Los hilos se cuentan desde el primero: la urdimbre desde la derecha y la trama desde abajo.
+  const LIGAMENTOS = { tafetan: (x, r) => (x + r) % 2 === 0, esterilla: (x, r) => ((x >> 1) + (r >> 1)) % 2 === 0, sarga: (x, r) => (x + r) % 4 < 2 };
+  const urdimbreEncima = (d, x, y) => LIGAMENTOS[d.tela.ligamento](d.columnas - 1 - x, d.filas - 1 - y);
+  const periodo = (l) => { let p = 1; while (p < l.length && !l.every((c, i) => c === l[i % p])) p++; return p; };
+  const hilosHasta = (l, n) => { const p = periodo(l); return Array.from({ length: n }, (_, i) => l[i] ?? l[i % p]); };   // al crecer, la secuencia sigue
+  function retejer(d) {
+    const { urdimbre: u, trama: t } = d.tela, celdas = [];
+    for (let y = 0; y < d.filas; y++) for (let x = 0; x < d.columnas; x++) celdas.push(urdimbreEncima(d, x, y) ? u[d.columnas - 1 - x] : t[d.filas - 1 - y]);
+    return { ...d, celdas };
+  }
+  function conHilos(d, parte, indices, color) {
+    const l = [...d.tela[parte]];
+    let cambia = false;
+    for (const i of indices) if (i >= 0 && i < l.length && l[i] !== color) { l[i] = color; cambia = true; }
+    return cambia ? retejer({ ...d, tela: { ...d.tela, [parte]: l } }) : d;
+  }
+
   function pintar(d, puntos, color) {
+    if (d.tecnica === 'tela') return d;
     if (!(color in d.paleta)) return d;
     let celdas = null;
     for (const { x, y } of puntos) {
@@ -906,12 +1001,14 @@ globalThis.Motivo = (() => {
   function quitarColor(d, i) {
     if (d.paleta.length <= LIMITES.minColores || !(i in d.paleta)) return d;
     const resto = (_, j) => j !== i;
-    return { ...d, paleta: d.paleta.filter(resto), lanas: d.lanas.filter(resto), celdas: d.celdas.map((c) => (c === i ? 0 : c > i ? c - 1 : c)) };
+    const baja = (c) => (c === i ? 0 : c > i ? c - 1 : c), n = { ...d, paleta: d.paleta.filter(resto), lanas: d.lanas.filter(resto), celdas: d.celdas.map(baja) };
+    return d.tecnica === 'tela' ? retejer({ ...n, tela: { ...d.tela, urdimbre: d.tela.urdimbre.map(baja), trama: d.tela.trama.map(baja) } }) : n;
   }
 
   function redimensionar(d, columnas, filas) {
     if (columnas === d.columnas && filas === d.filas) return d;
     const n = crearDiseno({ ...d, columnas, filas });
+    if (d.tecnica === 'tela') { n.muestra = d.muestra; return n; }
     const ox = d.columnas - columnas, oy = d.filas - filas;
     n.celdas = n.celdas.map((_, i) => {
       const x = (i % columnas) + ox, y = Math.floor(i / columnas) + oy;
@@ -958,7 +1055,7 @@ globalThis.Motivo = (() => {
     alto: d.muestra.filas ? (d.filas / d.muestra.filas) * 10 : null,
   });
   // Ancho ÷ alto de un punto. Sin muestra completa, una proporción habitual del punto jersey.
-  const proporcionPunto = ({ muestra: m }) => (m.puntos && m.filas ? m.filas / m.puntos : 1.3);
+  const proporcionPunto = ({ muestra: m, tecnica }) => (m.puntos && m.filas ? m.filas / m.puntos : { crochet: 1.1, tela: 1, tapiz: 1 }[tecnica] ?? 1.3);
 
   // La pieza completa: el motivo repetido. Nunca modifica el diseño.
   function total(d) {
@@ -1105,7 +1202,8 @@ globalThis.Motivo = (() => {
     // Los datos opcionales vacíos no se escriben (JSON omite lo indefinido): el archivo queda como los de siempre.
     return JSON.stringify({ formato: FORMATO, version: 1, nombre: d.nombre, descripcion: d.descripcion || undefined, columnas: d.columnas, filas: d.filas,
       paleta: d.paleta, lanas: d.lanas.some(Boolean) ? d.lanas : undefined, muestra: d.muestra, repeticion: d.repeticion,
-      forma: d.forma === 'rectangulo' ? undefined : d.forma, cuello: d.forma === 'canesu' ? d.cuello : undefined, gajos: d.gajos > 1 ? d.gajos : undefined, vuelta: d.vuelta || undefined, cortes: d.cortes ?? undefined, celdas });
+      forma: d.forma === 'rectangulo' ? undefined : d.forma, cuello: d.forma === 'canesu' ? d.cuello : undefined, gajos: d.gajos > 1 ? d.gajos : undefined, vuelta: d.vuelta || undefined, cortes: d.cortes ?? undefined,
+      tecnica: d.tecnica === 'agujas' ? undefined : d.tecnica, tela: d.tecnica === 'tela' ? d.tela : undefined, celdas });
   }
   function importar(texto) {
     const mal = (error) => ({ ok: false, error });
@@ -1129,14 +1227,19 @@ globalThis.Motivo = (() => {
     const recorte = (t, max) => (typeof t === 'string' ? t.slice(0, max) : '');
     const lanas = o.paleta.map((_, i) => recorte(o.lanas?.[i], LIMITES.nombre));
     const repeticion = Object.fromEntries(Object.entries(REPETICION).map(([k, v]) => [k, repeticionValida(o.repeticion?.[k]) ? o.repeticion[k] : v]));
-    return { ok: true, diseno: {
+    // En telar mandan los hilos. Si faltan o no cuadran, el dibujo se abre como tapiz, que conserva las celdas.
+    const hilos = (l, n) => Array.isArray(l) && l.length === n && l.every((c) => Number.isInteger(c) && c >= 0 && c < o.paleta.length);
+    const conTela = o.tecnica === 'tela' && hilos(o.tela?.urdimbre, o.columnas) && hilos(o.tela?.trama, o.filas) && Object.hasOwn(LIGAMENTOS, o.tela.ligamento);
+    const tecnica = conTela ? 'tela' : o.tecnica === 'tela' ? 'tapiz' : ['crochet', 'tapiz'].includes(o.tecnica) ? o.tecnica : 'agujas';
+    const abrir = (d) => (conTela ? retejer({ ...d, tela: { ligamento: o.tela.ligamento, urdimbre: [...o.tela.urdimbre], trama: [...o.tela.trama] } }) : d);
+    return { ok: true, diseno: abrir({
       nombre: o.nombre.slice(0, LIMITES.nombre), descripcion: recorte(o.descripcion, LIMITES.descripcion),
       columnas: o.columnas, filas: o.filas, paleta: o.paleta.map((c) => c.toLowerCase()), lanas,
       celdas, muestra: { puntos: o.muestra.puntos, filas: o.muestra.filas }, repeticion,
       forma: FORMAS.includes(o.forma) ? o.forma : 'rectangulo', cuello: cuelloValido(o.cuello) ? o.cuello : 45,
       gajos: Number.isInteger(o.gajos) && o.gajos >= 1 && o.gajos <= LIMITES.max ? o.gajos : 1,
-      cortes: Array.isArray(o.cortes) && o.cortes.length <= LIMITES.max && o.cortes.every((n) => Number.isInteger(n) && n >= 1 && n <= NUNCA) ? o.cortes : null, vuelta: vueltaValida(o.vuelta) ? o.vuelta : 0,
-    } };
+      cortes: Array.isArray(o.cortes) && o.cortes.length <= LIMITES.max && o.cortes.every((n) => Number.isInteger(n) && n >= 1 && n <= NUNCA) ? o.cortes : null, vuelta: vueltaValida(o.vuelta) ? o.vuelta : 0, tecnica,
+    }) };
   }
   function nombreArchivo(nombre) {
     const s = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -1162,7 +1265,7 @@ globalThis.Motivo = (() => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000000' : '#ffffff';
   }
 
-  return { LIMITES, crearDiseno, colorEn, pintar, linea, numeroFila, numeroPunto, celdaDesdePosicion, crearHistorial, registrar, deshacer, rehacer,
+  return { retejer, conHilos, periodo, urdimbreEncima, LIMITES, crearDiseno, colorEn, pintar, linea, numeroFila, numeroPunto, celdaDesdePosicion, crearHistorial, registrar, deshacer, rehacer,
     conColor, conLana, anadirColor, quitarColor, redimensionar, perdidaAlRedimensionar, leerDimension, leerRepeticion, leerMuestra, medidas, proporcionPunto, total, mosaico,
     FORMAS, cuelloValido, vueltaValida, vueltaDe, gajosDe, esRedonda, seRepiteCada, vivos, conCorte, NUNCA, estampar, region, pieza, colorPieza, graficoPieza, tramos, usosPorColor, repeticionesPara,
     exportar, importar, nombreArchivo, guardar, recuperar, tintaSobre };
@@ -1714,7 +1817,58 @@ globalThis.Hilos = (() => {
     }
   }
 
-  function tejer(c, columnas, filas, w, h, colorDe) {
+  // Punto bajo de crochet: dos patas que se juntan abajo y la cadeneta encima.
+  function dibujarBajo(g, w, h, color) {
+    const osc = mezcla(color, '#000000', 0.38), hebra = (x0, y0, x1, y1, grueso) => {
+      g.lineCap = 'round';
+      for (const [c, k] of [[osc, 1], [color, 0.74], [mezcla(color, '#ffffff', 0.16), 0.28]]) { g.strokeStyle = c; g.lineWidth = grueso * k; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+    };
+    hebra(w * 0.2, h * 0.5, w * 0.42, h * 1.06, w * 0.3);
+    hebra(w * 0.8, h * 0.5, w * 0.58, h * 1.06, w * 0.3);
+    hebra(w * 0.12, h * 0.2, w * 0.86, h * 0.34, h * 0.32);
+  }
+  // Hilo de telar visto por encima: vertical si es urdimbre, horizontal si es trama.
+  function dibujarHilo(g, w, h, color, vertical) {
+    const deg = vertical ? g.createLinearGradient(w * 0.06, 0, w * 0.94, 0) : g.createLinearGradient(0, h * 0.06, 0, h * 0.94);
+    for (const [p, c] of [[0, mezcla(color, '#000000', 0.34)], [0.3, color], [0.55, mezcla(color, '#ffffff', 0.13)], [1, mezcla(color, '#000000', 0.3)]]) deg.addColorStop(p, c);
+    g.fillStyle = deg;
+    g.beginPath();
+    if (vertical) g.roundRect(w * 0.06, 0, w * 0.88, h, h * 0.22); else g.roundRect(0, h * 0.06, w, h * 0.88, w * 0.22);
+    g.fill();
+  }
+  // Tapiz: la pasada de ida monta sobre un hilo y la de vuelta sobre el siguiente.
+  function dibujarTrama(g, w, h, color) {
+    for (const [x, y] of [[0, 0], [-w / 2, h / 2], [w / 2, h / 2]]) {
+      const deg = g.createLinearGradient(0, y, 0, y + h / 2);
+      deg.addColorStop(0, mezcla(color, '#000000', 0.26)); deg.addColorStop(0.45, mezcla(color, '#ffffff', 0.1)); deg.addColorStop(1, mezcla(color, '#000000', 0.32));
+      g.fillStyle = deg;
+      g.beginPath(); g.roundRect(x, y, w, h / 2, h * 0.2); g.fill();
+    }
+  }
+  function tejerOtra(c, columnas, filas, w, h, colorDe, tecnica, encima) {
+    const g = lienzo(c, columnas * w, filas * h + h * 0.5), r = c.width / (columnas * w), sellos = new Map(), alto = tecnica === 'crochet' ? 1.2 : 1;
+    const sello = (color, v) => {
+      const k = color + v;
+      if (!sellos.has(k)) {
+        const s = document.createElement('canvas');
+        s.width = Math.max(1, Math.ceil(w * r)); s.height = Math.max(1, Math.ceil(h * alto * r));
+        const sg = s.getContext('2d');
+        sg.scale(s.width / w, s.height / (h * alto));
+        if (tecnica === 'crochet') dibujarBajo(sg, w, h, color); else if (tecnica === 'tapiz') dibujarTrama(sg, w, h, color); else dibujarHilo(sg, w, h, color, v);
+        sellos.set(k, s);
+      }
+      return sellos.get(k);
+    };
+    const fondos = new Map(), fondo = (c) => { if (!fondos.has(c)) fondos.set(c, mezcla(c, '#000000', tecnica === 'crochet' ? 0.3 : 0.5)); return fondos.get(c); };
+    for (const capa of [0, 1]) for (let y = filas - 1; y >= 0; y--) for (let x = 0; x < columnas; x++) {
+      const color = colorDe(x, y);
+      if (!color) continue;
+      if (capa) g.drawImage(sello(color, encima ? encima(x, y) : false), x * w, y * h + h * 0.25, w, h * alto);
+      else { g.fillStyle = fondo(color); g.fillRect(x * w, y * h + h * 0.25, w + 0.3, h + 0.3); }
+    }
+  }
+  function tejer(c, columnas, filas, w, h, colorDe, tecnica = 'agujas', encima = null) {
+    if (tecnica !== 'agujas') { tejerOtra(c, columnas, filas, w, h, colorDe, tecnica, encima); return; }
     const g = lienzo(c, columnas * w, filas * h + h * 0.5);
     const r = c.width / (columnas * w);
     const sellos = new Map();
@@ -1762,6 +1916,14 @@ globalThis.Hilos = (() => {
           g.fillStyle = M.tintaSobre(d.paleta[c]);
           g.fillText(letra(c), (x + 0.5) * lado, (y + 0.55) * lado);
         }
+      }
+    }
+    if (esTela() && lado >= 7) {   // cada cruce se dibuja como el hilo que queda encima
+      g.fillStyle = 'rgb(49 45 40 / .3)';
+      const b = Math.max(1, lado * 0.13);
+      for (let y = 0; y < d.filas; y++) for (let x = 0; x < d.columnas; x++) {
+        const X = x * lado, Y = y * lado;
+        if (M.urdimbreEncima(d, x, y)) { g.fillRect(X, Y, b, lado); g.fillRect(X + lado - b, Y, b, lado); } else { g.fillRect(X, Y, lado, b); g.fillRect(X, Y + lado - b, lado, b); }
       }
     }
     // Lo que no se teje: solo si el gráfico coincide con la pieza y no hay varias repeticiones a lo alto.
@@ -1878,7 +2040,7 @@ globalThis.Hilos = (() => {
     // Dos alturas de motivo: la segunda ya lleva encima el remate de la fila superior, como en el tejido continuo.
     const h = (alto * k) / dpr / d.filas;
     tejer(copia, d.columnas, d.filas * Math.min(2, vertical), (ancho * k) / dpr / d.columnas, h,
-      (x, y) => d.paleta[M.colorEn(d, x, y % d.filas)]);
+      (x, y) => d.paleta[M.colorEn(d, x, y % d.filas)], d.tecnica, esTela(d) && ((x, y) => M.urdimbreEncima(d, x, y % d.filas)));
 
     const c = $('final'), W = ancho * horizontal, H = alto * vertical + cola;
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
@@ -1896,8 +2058,8 @@ globalThis.Hilos = (() => {
 
     if (p) recortarTriangulo(g, W, H, cola, p);
     acotar($('cota-ancho-final'), $('cota-alto-final'), t);
-    const repetido = `${horizontal} × ${vertical} motivos`;
-    $('total-final').textContent = `${p ? 'Triángulo, ' : ''}${repetido}: ${t.columnas} puntos × ${t.filas} filas en total.`;
+    const { col, fil } = TECNICAS[d.tecnica], repetido = horizontal * vertical === 1 ? TECNICAS[d.tecnica].nombre : `${horizontal} × ${vertical} motivos`;
+    $('total-final').textContent = `${p ? 'Triángulo, ' : ''}${repetido}: ${cuantos(t.columnas, col)} × ${cuantos(t.filas, fil)} en total.`;
     $('medidas-final').textContent = enPalabras(t)
       ? `Medida aproximada de la pieza completa: ${enPalabras(t)}.`
       : 'Añade tu muestra de tensión, en el apartado Muestra, para calcular la medida de la pieza completa.';
@@ -1911,20 +2073,20 @@ globalThis.Hilos = (() => {
     const cols = Math.min(d.columnas, 26), fs = Math.min(d.filas, 22), todo = cols === d.columnas && fs === d.filas, foco = ultimoToque ?? { x: d.columnas / 2, y: d.filas / 2 };
     const x0 = Math.max(0, Math.min(d.columnas - cols, Math.round(foco.x - cols / 2))), y0 = Math.max(0, Math.min(d.filas - fs, Math.round(foco.y - fs / 2)));
     const w = Math.min(espacio / cols, 26, (440 / (fs + 0.5)) * prop), p = M.pieza(d), justo = p && d.repeticion.vertical === 1 && (p.circular || d.repeticion.horizontal === 1);
-    tejer($('tejido'), cols, fs, w, w / prop, (x, y) => (justo && M.colorPieza(d, p, x0 + x, y0 + y) < 0 ? null : d.paleta[M.colorEn(d, x0 + x, y0 + y)]));
+    tejer($('tejido'), cols, fs, w, w / prop, (x, y) => (justo && M.colorPieza(d, p, x0 + x, y0 + y) < 0 ? null : d.paleta[M.colorEn(d, x0 + x, y0 + y)]), d.tecnica, esTela(d) && ((x, y) => M.urdimbreEncima(d, x0 + x, y0 + y)));
 
     acotar($('cota-ancho'), $('cota-alto'), todo ? m : {});
     $('medidas').textContent = enPalabras(m) ? `Medida aproximada del gráfico: ${enPalabras(m)}.` : 'Sin muestra no se calculan medidas.';
     $('pie-tejido').textContent = d.muestra.puntos && d.muestra.filas
       ? 'Imagen aproximada, con la proporción de tu muestra. La lana y la tensión real cambian el resultado.'
-      : 'Imagen aproximada, con una proporción de punto genérica. Añade puntos y filas de tu muestra para ajustarla.';
+      : 'Imagen aproximada, con una proporción genérica. Añade los datos de tu muestra para ajustarla.';
     $('tejido').setAttribute('aria-label', `Vista aproximada del tejido: ${d.columnas} puntos por ${d.filas} filas, ${d.paleta.length} colores`);
   }
 
   function dibujar() {
     if (pendiente) return;
     pendiente = true;
-    requestAnimationFrame(() => { pendiente = false; dibujarGrafico(); mostrarForma(M.pieza(vivo)); dibujarTejido(); if (!$('v-pieza').hidden) dibujarFinal(); });
+    requestAnimationFrame(() => { pendiente = false; dibujarGrafico(); dibujarTiras(); mostrarTecnica(); mostrarForma(M.pieza(vivo)); dibujarTejido(); if (!$('v-pieza').hidden) dibujarFinal(); });
   }
 
   /* ---------- Estado e interfaz ---------- */
@@ -2075,7 +2237,7 @@ globalThis.Hilos = (() => {
     sel = null; fantasma = null; ultimoToque = null;
     mostrarSeleccion();
     zoomPropio = false;
-    lado = Math.max(vivo.columnas > 30 ? 3 : 12, Math.min(32, Math.floor(($('marco').clientWidth - 36) / vivo.columnas), Math.floor((Math.min(innerHeight * (innerWidth <= 860 ? 0.7 : 0.8), 900) - 38) / vivo.filas)));
+    lado = Math.max(vivo.columnas > 30 ? 3 : 12, Math.min(32, Math.floor(($('marco').clientWidth - (esTela() ? 92 : 36)) / vivo.columnas), Math.floor((Math.min(innerHeight * (innerWidth <= 860 ? 0.7 : 0.8), 900) - 38) / vivo.filas)));
     $('zoom').value = lado;
     dibujarGrafico();
     $('marco').scrollTo($('marco').scrollWidth, $('marco').scrollHeight);  // empezar por la fila 1, punto 1
@@ -2083,7 +2245,7 @@ globalThis.Hilos = (() => {
 
   /* ---------- Gráfico: puntero ---------- */
   const grafico = $('grafico'), marco = $('marco');
-  const describir = ({ x, y }) => `Fila ${M.numeroFila(vivo, y)}, punto ${M.numeroPunto(vivo, x)}, color ${letra(M.colorEn(vivo, x, y))}`;
+  const describir = ({ x, y }) => (esTela() ? `Pasada ${M.numeroFila(vivo, y)}, hilo ${M.numeroPunto(vivo, x)}: se ve la ${M.urdimbreEncima(vivo, x, y) ? 'urdimbre' : 'trama'}, color ${letra(M.colorEn(vivo, x, y))}` : `Fila ${M.numeroFila(vivo, y)}, punto ${M.numeroPunto(vivo, x)}, color ${letra(M.colorEn(vivo, x, y))}`);
   const posicion = (e) => { const r = grafico.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
   grafico.addEventListener('pointerdown', (e) => {
@@ -2112,7 +2274,7 @@ globalThis.Hilos = (() => {
     if (h === 'menguar') { trazo.gris = M.colorPieza(vivo, M.pieza(vivo), c.x, c.y) < 0; if (!trazo.gris) menguarEn(c); dibujar(); return; }
     if (h === 'seleccionar') { sel = enRect(c, c); mostrarSeleccion(); }
     else if (h === 'rectangulo') vivo = M.pintar(vivo, conEspejo([c]), activo);
-    else if (h === 'pintar' || h === 'fila' || h === 'columna') vivo = M.pintar(vivo, trazoDe(h, [c]), activo);
+    else if (h === 'pintar' || h === 'fila' || h === 'columna') vivo = pintarTrazo(vivo, h, [c]);
     else if (h === 'pegar') fantasma = c;
     $('lectura').textContent = describir(c);
     dibujar();
@@ -2127,7 +2289,7 @@ globalThis.Hilos = (() => {
       if (h === 'menguar') { trazo.ultima = c; trazo.movido = true; vivo = antes; menguarEn({ x: ini.x, y: d.y }); dibujar(); return; }
       if (h === 'seleccionar') sel = enRect(ini, d);
       else if (h === 'rectangulo') { vivo = M.pintar(antes, conEspejo(celdasDe(enRect(ini, d))), activo); $('lectura').textContent = `${Math.abs(d.x - ini.x) + 1} × ${Math.abs(d.y - ini.y) + 1} puntos`; }
-      else if (h === 'pintar' || h === 'fila' || h === 'columna') vivo = M.pintar(vivo, trazoDe(h, M.linea(ultima, c)), activo);
+      else if (h === 'pintar' || h === 'fila' || h === 'columna') vivo = pintarTrazo(vivo, h, M.linea(ultima, c));
       else if (h === 'pegar') fantasma = d;
       trazo.ultima = c;
       ultimoToque = d;
@@ -2238,11 +2400,11 @@ globalThis.Hilos = (() => {
     if (e.key in pasos) {
       const [dx, dy] = pasos[e.key];
       const destino = { x: Math.max(0, Math.min(vivo.columnas - 1, c.x + dx)), y: Math.max(0, Math.min(vivo.filas - 1, c.y + dy)) };
-      if (e.shiftKey) aplicar(M.pintar(vivo, M.linea(c, destino), activo));
+      if (e.shiftKey) aplicar(esTela() ? pintarTrazo(vivo, herramienta(), M.linea(c, destino)) : M.pintar(vivo, M.linea(c, destino), activo));
       irA(destino);
     } else {
       if (herramienta() === 'menguar') { confirmarCambio(); menguarEn(c, M.colorPieza(vivo, M.pieza(vivo), c.x, c.y) < 0); confirmarCambio(); irA(c); return; }
-      aplicar(M.pintar(vivo, [c], activo));
+      aplicar(esTela() ? pintarTrazo(vivo, herramienta(), [c]) : M.pintar(vivo, [c], activo));
       irA(c);
     }
     anunciar();
@@ -2375,6 +2537,119 @@ globalThis.Hilos = (() => {
     return { base: d, fondo: lugar[f] ?? -1, ancho: m.ancho, alto: m.alto, celdas: m.celdas.map((c) => lugar[c]) };
   }
 
+  /* ---------- Con qué se teje ---------- */
+  const TECNICAS = {
+    agujas: { nombre: 'Dos agujas', col: ['punto', 'puntos'], fil: ['fila', 'filas'], nota: 'Dos agujas: cada celda es un punto del derecho.' },
+    crochet: { nombre: 'Crochet', col: ['punto', 'puntos'], fil: ['fila', 'filas'], nota: 'Crochet: cada celda es un punto bajo. Al cambiar de color, el hilo que no usas va escondido dentro de los puntos.' },
+    tela: { nombre: 'Telar: rayas y cuadros', col: ['hilo', 'hilos'], fil: ['pasada', 'pasadas'], nota: 'Telar: eliges el color de cada hilo de urdimbre (los verticales) y de cada pasada de trama (las horizontales). La tela sale sola: en cada cruce se ve el hilo que queda encima.' },
+    tapiz: { nombre: 'Telar: tapiz', col: ['hilo', 'hilos'], fil: ['fila', 'filas'], nota: 'Tapiz: la trama tapa la urdimbre, así que dibujas libremente. Cada celda es un hilo de urdimbre cubierto por una pasada de ida y otra de vuelta.' },
+  };
+  const LIGAMENTOS = { tafetan: 'Tafetán, uno por encima, uno por debajo', esterilla: 'Esterilla, de dos en dos', sarga: 'Sarga, en diagonal' };
+  const esTela = (d = vivo) => d.tecnica === 'tela';
+  const cuantos = (n, [uno, varios]) => `${n} ${n === 1 ? uno : varios}`;
+  const mayus = (t) => t[0].toUpperCase() + t.slice(1);
+  let tecnicaVista = '';
+  function mostrarTecnica() {
+    const d = vivo, t = TECNICAS[d.tecnica];
+    if (esTela()) { $('ligamento').value = d.tela.ligamento; mostrarMontaje(); }
+    if (tecnicaVista === d.tecnica) return;
+    tecnicaVista = d.tecnica;
+    document.body.dataset.tecnica = d.tecnica;
+    $('tecnica').value = d.tecnica;
+    $('tec-nota').textContent = t.nota;
+    $('l-columnas').textContent = mayus(t.col[1]); $('l-filas').textContent = mayus(t.fil[1]);
+    $('l-g-puntos').textContent = t.col[1]; $('l-g-filas').textContent = t.fil[1];
+    for (const [h, nombre] of [['columna', esTela() ? 'Urdimbre' : 'Columna'], ['fila', esTela() ? 'Trama' : 'Fila']]) document.querySelector(`[name=modo][value=${h}] + span`).lastChild.textContent = nombre;
+    const h = herramienta();
+    if (esTela() && !['columna', 'fila', 'cuentagotas', 'mover'].includes(h)) usar('columna'); else mostrarUtil();
+  }
+  // Fila y Columna pintan, en tela, el hilo entero: se ve solo donde queda encima.
+  function pintarTrazo(d, h, puntos) {
+    if (!esTela(d)) return M.pintar(d, trazoDe(h, puntos), activo);
+    return h === 'fila' ? M.conHilos(d, 'trama', puntos.map((c) => d.filas - 1 - c.y), activo) : M.conHilos(d, 'urdimbre', puntos.map((c) => d.columnas - 1 - c.x), activo);
+  }
+  $('tecnica').addEventListener('change', () => {
+    const t = $('tecnica').value;
+    confirmarCambio();
+    // Un dibujo pintado no se puede convertir en hilos, ni una pieza redonda en telar: eso es una pieza nueva.
+    if (t === 'tela' || esTela() || (t === 'tapiz' && vivo.forma !== 'rectangulo')) { $('tecnica').value = vivo.tecnica; elegirPieza(t); return; }
+    aplicar({ ...vivo, tecnica: t });
+  });
+
+  /* Tiras de color: una celda por hilo */
+  const GRUESO = 24;
+  function dibujarTiras() {
+    if (!esTela()) return;
+    const d = vivo, W = d.columnas * lado, H = d.filas * lado;
+    const gu = lienzo($('tira-urdimbre'), W, GRUESO), gt = lienzo($('tira-trama'), GRUESO, H), aire = lado > 6 ? 1 : 0;
+    d.tela.urdimbre.forEach((c, i) => { gu.fillStyle = d.paleta[c]; gu.fillRect(W - (i + 1) * lado + aire / 2, 0, lado - aire, GRUESO); });
+    d.tela.trama.forEach((c, i) => { gt.fillStyle = d.paleta[c]; gt.fillRect(0, H - (i + 1) * lado + aire / 2, GRUESO, lado - aire); });
+    for (const [g, w, h] of [[gu, W, GRUESO], [gt, GRUESO, H]]) { g.strokeStyle = '#8a8175'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, w - 1, h - 1); }
+  }
+  function engancharTira(id, parte) {
+    const c = $(id);
+    let ultimo = null;
+    const cual = (e) => { const r = c.getBoundingClientRect(), n = vivo.tela[parte].length; return Math.max(0, Math.min(n - 1, Math.floor((parte === 'urdimbre' ? r.right - e.clientX : r.bottom - e.clientY) / lado))); };
+    const pinta = (i) => {
+      const a = Math.min(i, ultimo ?? i), b = Math.max(i, ultimo ?? i);
+      vivo = M.conHilos(vivo, parte, Array.from({ length: b - a + 1 }, (_, k) => a + k), activo);
+      ultimo = i;
+      $('lectura').textContent = `${parte === 'urdimbre' ? 'Hilo de urdimbre' : 'Pasada de trama'} ${i + 1}: color ${letra(activo)}`;
+      dibujar();
+    };
+    c.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; confirmarCambio(); c.setPointerCapture(e.pointerId); ultimo = null; pinta(cual(e)); });
+    c.addEventListener('pointermove', (e) => { if (ultimo !== null) { const i = cual(e); if (i !== ultimo) pinta(i); } });
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(t, () => { if (ultimo !== null) { ultimo = null; confirmarCambio(); } });
+  }
+  engancharTira('tira-urdimbre', 'urdimbre');
+  engancharTira('tira-trama', 'trama');
+
+  /* Secuencias de color: se repiten hasta llenar la tela */
+  const tramo = (...l) => l.flatMap(([c, n]) => Array(n).fill(c)), alterna = (a, b, n) => Array.from({ length: n }, (_, i) => (i % 2 ? b : a));
+  const cuadro = tramo([0, 10], [1, 2], [0, 2], [1, 2], [0, 10], [2, 4]), ocho = tramo([0, 4], [1, 4]), pasillo = [...alterna(0, 1, 12), ...alterna(1, 0, 12)];
+  const SECUENCIAS = [
+    ['Rayas a lo largo', tramo([0, 6], [1, 6]), [0], 'tafetan'], ['Rayas a lo ancho', [0], tramo([0, 6], [1, 6]), 'tafetan'], ['Vichy', ocho, ocho, 'tafetan'],
+    ['Escocés', cuadro, cuadro, 'sarga'], ['Pata de gallo', ocho, ocho, 'sarga'], ['Laberinto', pasillo, pasillo, 'tafetan'],
+  ];
+  const llenar = (s, n, colores) => Array.from({ length: n }, (_, i) => s[i % s.length] % colores);
+  function conSecuencia(d, [, u, t, ligamento]) { return M.retejer({ ...d, tela: { urdimbre: llenar(u, d.columnas, d.paleta.length), trama: llenar(t, d.filas, d.paleta.length), ligamento } }); }
+  function mostrarSecuencias() {
+    $('secuencias').replaceChildren(...SECUENCIAS.map((s) => {
+      const li = crearE('li'), b = crearE('button', 'tarjeta'), n = conSecuencia(M.crearDiseno({ columnas: 32, filas: 24, paleta: vivo.paleta, tecnica: 'tela' }), s);
+      b.type = 'button';
+      b.append(miniatura(n), s[0]);
+      b.addEventListener('click', () => { $('d-secuencias').close(); aplicar(conSecuencia(vivo, s)); $('voz').textContent = `${s[0]}. Puedes deshacerlo.`; });
+      li.append(b);
+      return li;
+    }));
+  }
+  $('elegir-secuencia').addEventListener('click', () => { confirmarCambio(); mostrarSecuencias(); $('d-secuencias').showModal(); });
+  $('cerrar-secuencias').addEventListener('click', () => $('d-secuencias').close());
+  $('ligamento').replaceChildren(...Object.entries(LIGAMENTOS).map(([v, t]) => new Option(t, v)));
+  $('ligamento').addEventListener('change', () => aplicar(M.retejer({ ...vivo, tela: { ...vivo.tela, ligamento: $('ligamento').value } })));
+  $('t-repetir').addEventListener('click', () => {
+    const n = Number($('t-cuantos').value), que = $('t-donde').value, { urdimbre: u, trama: t } = vivo.tela, tope = que === 'trama' ? t.length : u.length;
+    const mal = !(Number.isInteger(n) && n >= 1 && n <= tope);
+    $('t-error').textContent = mal ? `Escribe un número de 1 a ${tope}.` : '';
+    if (mal) return;
+    const c = vivo.paleta.length;
+    aplicar(M.retejer({ ...vivo, tela: { ...vivo.tela, urdimbre: que === 'trama' ? u : llenar(u.slice(0, n), u.length, c), trama: que === 'urdimbre' ? t : llenar((que === 'trama' ? t : u).slice(0, n), t.length, c) } }));
+  });
+  // «4 A, 4 B; repite»: lo que hay que ir montando, en orden.
+  function secuenciaEscrita(l) {
+    const p = M.periodo(l), corta = p < l.length, s = corta ? l.slice(0, p) : l, r = [];
+    for (const c of s) if (r.at(-1)?.[0] === c) r.at(-1)[1]++; else r.push([c, 1]);
+    if (r.length === 1) return `${l.length} ${letra(l[0])}, todos iguales`;
+    const veces = Math.floor(l.length / p), resto = l.length % p;
+    return r.map(([c, n]) => `${n} ${letra(c)}`).join(', ') + (corta ? `. ${veces > 1 ? `Hazlo ${veces} veces` : 'Hazlo una vez'}${resto ? ` y termina con los ${resto} primeros` : ''}` : '');
+  }
+  const textoMontaje = (d) => [
+    `Ligamento: ${LIGAMENTOS[d.tela.ligamento]}.`,
+    `Urdimbre, ${d.columnas} hilos de derecha a izquierda: ${secuenciaEscrita(d.tela.urdimbre)}.`,
+    `Trama, ${d.filas} pasadas de abajo arriba: ${secuenciaEscrita(d.tela.trama)}.`,
+  ];
+  function mostrarMontaje() { $('montaje').replaceChildren(...textoMontaje(vivo).map((t) => crearE('li', '', t))); }
+
   /* ---------- Mis diseños: cada pieza se guarda sola, con sus últimos pasos ---------- */
   const CLAVE_DISENO = 'motivo-diseno:', CLAVE_ABIERTO = 'motivo-diseno-abierto', PASOS_GUARDADOS = 25;
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2453,7 +2728,7 @@ globalThis.Hilos = (() => {
     $('disenos').replaceChildren(...lista.map((x) => {
       const li = crearE('li'), b = crearE('button', 'tarjeta'), nombre = x.diseno.nombre || 'Sin nombre', abierto = x.id === idActual;
       b.type = 'button';
-      b.append(miniatura(x.diseno), nombre, crearE('span', 'dato', abierto ? 'Abierto ahora' : fechaCorta(x.fecha)));
+      b.append(miniatura(x.diseno), nombre, crearE('span', 'dato', `${TECNICAS[x.diseno.tecnica].nombre} · ${abierto ? 'Abierto ahora' : fechaCorta(x.fecha)}`));
       b.addEventListener('click', () => {
         $('d-disenos').close();
         if (abierto) return;
@@ -2483,6 +2758,13 @@ globalThis.Hilos = (() => {
     if (a.paleta.length !== b.paleta.length) return b.paleta.length > a.paleta.length ? 'Color añadido' : 'Color quitado';
     if (a.paleta.some((c, i) => c !== b.paleta[i])) return 'Color cambiado';
     if (a.gajos !== b.gajos || a.cuello !== b.cuello || String(a.cortes) !== String(b.cortes)) return 'Menguados';
+    if (a.tecnica !== b.tecnica) return TECNICAS[b.tecnica].nombre;
+    if (b.tela && a.tela) {
+      const c = (k) => a.tela[k].reduce((s, x, i) => s + (x !== b.tela[k][i]), 0), u = c('urdimbre'), t = c('trama');
+      if (a.tela.ligamento !== b.tela.ligamento && !u && !t) return 'Ligamento';
+      if (u && t) return 'Rayas y cuadros';
+      if (u || t) return u ? cuantos(u, ['hilo de urdimbre', 'hilos de urdimbre']) : cuantos(t, ['pasada de trama', 'pasadas de trama']);
+    }
     const n = a.celdas.reduce((s, c, i) => s + (c !== b.celdas[i]), 0);
     if (n) return b.celdas.every((c) => c === 0) ? 'Gráfico vaciado' : `${n} ${n === 1 ? 'punto pintado' : 'puntos pintados'}`;
     return a.nombre !== b.nombre ? 'Nombre' : 'Ajustes';
@@ -2622,8 +2904,8 @@ globalThis.Hilos = (() => {
   }
   function mostrarUtil() {
     const h = herramienta(), pinta = ['pintar', 'rellenar', 'rectangulo', 'fila', 'columna'].includes(h);
-    $('util-ayuda').textContent = UTILES[h]?.[1] ?? '';
-    $('caja-pincel').parentElement.hidden = h === 'menguar';
+    $('util-ayuda').textContent = esTela() && h === 'columna' ? 'Toca un hilo vertical y cambia de color de arriba abajo. Solo se ve donde pasa por encima.' : esTela() && h === 'fila' ? 'Toca una pasada horizontal y cambia de color de lado a lado. Solo se ve donde pasa por encima.' : UTILES[h]?.[1] ?? '';
+    $('caja-pincel').parentElement.hidden = h === 'menguar' || esTela();
     $('caja-pincel').style.visibility = h === 'pintar' ? '' : 'hidden';
     $('caja-espejo').style.visibility = pinta ? '' : 'hidden';
   }
@@ -2645,7 +2927,7 @@ globalThis.Hilos = (() => {
     const l = celdasPrevias().filter((c) => c.x >= 0 && c.y >= 0 && c.x < vivo.columnas && c.y < vivo.filas);
     if (!l.length) return;
     const W = vivo.columnas, hay = new Set(l.map((c) => c.y * W + c.x)), pinta = !['cuentagotas', 'seleccionar'].includes(herramienta());
-    if (pinta) { g.fillStyle = herramienta() === 'menguar' ? '#d9d2c6' : vivo.paleta[activo]; g.globalAlpha = 0.9; for (const k of hay) g.fillRect((k % W) * lado, Math.floor(k / W) * lado, lado, lado); g.globalAlpha = 1; }
+    if (pinta) { g.fillStyle = herramienta() === 'menguar' ? '#d9d2c6' : vivo.paleta[activo]; g.globalAlpha = 0.9; for (const k of hay) if (!esTela() || M.urdimbreEncima(vivo, k % W, Math.floor(k / W)) === (herramienta() === 'columna')) g.fillRect((k % W) * lado, Math.floor(k / W) * lado, lado, lado); g.globalAlpha = 1; }
     g.beginPath();
     for (const k of hay) {
       const x = k % W, y = Math.floor(k / W), a = x * lado, b = y * lado;
@@ -2667,28 +2949,59 @@ globalThis.Hilos = (() => {
   grafico.addEventListener('pointerleave', () => mirar(null));
 
   /* ---------- Empezar una pieza ---------- */
-  const PIEZAS = [
-    ['Muestra', '28 × 22 puntos, para dibujar un motivo', { columnas: 28, filas: 22 }],
+  const MUESTRA = ['Muestra', '28 × 22 puntos, para dibujar un motivo', { columnas: 28, filas: 22 }];
+  const REDONDAS = [
     ['Gorro', '96 puntos de vuelta, borde doblado y corona de 8 gajos', { columnas: 96, filas: 64, forma: 'gorro', gajos: 8, vuelta: 12 }],
     ['Canesú de suéter', '160 puntos en la base, se estrecha hasta el cuello', { columnas: 160, filas: 44, forma: 'canesu', gajos: 16, cuello: 50 }],
     ['Chal triangular', '99 puntos en el borde largo', { columnas: 99, filas: 60, forma: 'triangulo' }],
     ['Bufanda', '40 puntos de ancho y 160 filas', { columnas: 40, filas: 160 }],
   ];
-  $('piezas').replaceChildren(...PIEZAS.map(([nombre, texto, o]) => {
+  const PIEZAS = {
+    agujas: [[null, null, 'agujas', [MUESTRA, ...REDONDAS]]],
+    crochet: [[null, null, 'crochet', [MUESTRA, ...REDONDAS]]],
+    telar: [
+      ['Rayas y cuadros', 'Se ven los dos hilos. Eliges el color de cada hilo de urdimbre y de cada pasada de trama, y la tela sale sola.', 'tela', [
+        ['Muestra de tela', '40 hilos y 40 pasadas', { columnas: 40, filas: 40 }],
+        ['Bufanda en telar', '60 hilos y 180 pasadas', { columnas: 60, filas: 180 }],
+        ['Paño', '120 hilos y 120 pasadas', { columnas: 120, filas: 120 }],
+      ]],
+      ['Tapiz', 'La trama tapa la urdimbre. Dibujas figuras libremente en la cuadrícula.', 'tapiz', [
+        ['Muestra de tapiz', '30 hilos y 30 filas', { columnas: 30, filas: 30 }],
+        ['Tapiz de pared', '60 hilos y 80 filas', { columnas: 60, filas: 80 }],
+      ]],
+    ],
+  };
+  const CON_NOTA = { agujas: 'Una celda del gráfico es un punto.', crochet: 'Una celda del gráfico es un punto bajo. Los demás puntos de crochet todavía no se pueden dibujar.', telar: 'Para bastidor cuadrado o rectangular y telar de peine o lizos. Los chales en bastidor triangular están en «Mis hilos».' };
+  function botonPieza([nombre, texto, o], tecnica) {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
     b.type = 'button'; s.className = 'dato'; s.textContent = texto;
     b.append(nombre, s);
     b.addEventListener('click', () => {
-      const n = M.crearDiseno({ ...vivo, forma: 'rectangulo', cuello: 45, gajos: 1, vuelta: 0, cortes: null, ...o, repeticion: { horizontal: 1, vertical: 1 } });
-      n.muestra = vivo.muestra;
+      const n = M.crearDiseno({ ...vivo, forma: 'rectangulo', cuello: 45, gajos: 1, vuelta: 0, cortes: null, ...o, repeticion: { horizontal: 1, vertical: 1 }, tecnica, tela: null });
+      if (tecnica === vivo.tecnica) n.muestra = vivo.muestra;   // la muestra de otra técnica no sirve
       if (o.vuelta) n.celdas = n.celdas.map((_, i) => (Math.floor(i / n.columnas) >= n.filas - 2 * o.vuelta ? 1 : 0));   // el borde, en el color B
       $('d-piezas').close();
       abrirNuevo({ ...n, descripcion: '' }, nombre);
     });
     li.append(b);
     return li;
-  }));
-  $('empezar-pieza').addEventListener('click', () => { confirmarCambio(); $('d-piezas').showModal(); });
+  }
+  function mostrarPiezas() {
+    const con = document.querySelector('[name=con]:checked').value;
+    $('con-nota').textContent = CON_NOTA[con];
+    $('piezas').replaceChildren(...PIEZAS[con].flatMap(([titulo, nota, tecnica, lista]) => {
+      const cab = document.createElement('li');
+      cab.append(crearE('h3', '', titulo ?? ''), crearE('p', 'nota', nota ?? ''));
+      return [...(titulo ? [cab] : []), ...lista.map((x) => botonPieza(x, tecnica))];
+    }));
+  }
+  function elegirPieza(tecnica) {
+    document.querySelector(`[name=con][value=${tecnica === 'tela' || tecnica === 'tapiz' ? 'telar' : tecnica}]`).checked = true;
+    mostrarPiezas();
+    $('d-piezas').showModal();
+  }
+  for (const r of document.getElementsByName('con')) r.addEventListener('change', mostrarPiezas);
+  $('empezar-pieza').addEventListener('click', () => { confirmarCambio(); elegirPieza(vivo.tecnica); });
   $('cerrar-piezas').addEventListener('click', () => $('d-piezas').close());
   $('pieza-entera').addEventListener('click', () => {
     const n = enEntera(vivo);
@@ -2780,7 +3093,7 @@ globalThis.Hilos = (() => {
     const r = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1)), D = Math.max(60, Math.min(860, Math.round(lado * r))), m = mapa3D(d, p, D);
     if (c.width !== m.W || c.height !== m.H) { c.width = m.W; c.height = m.H; }
     c.style.width = m.W * (lado / D) + 'px'; c.style.height = m.H * (lado / D) + 'px';
-    const g = c.getContext('2d'), im = g.createImageData(m.W, m.H), px = im.data, dos = 2 * Math.PI, alto = p.alto, vivos = M.vivos(p);
+    const g = c.getContext('2d'), im = g.createImageData(m.W, m.H), px = im.data, dos = 2 * Math.PI, alto = p.alto, vivos = M.vivos(p), crochet = d.tecnica === 'crochet';
     const rgb = d.paleta.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
     const fino = (dos * m.radio) / (p.ancho * p.gajos) < 2.4;   // puntos demasiado pequeños para dibujar la V
     for (let i = 0; i < m.fi.length; i++) {
@@ -2791,9 +3104,9 @@ globalThis.Hilos = (() => {
       const gajo = Math.min(p.gajos - 1, Math.floor(k)), q = k - gajo, v = m.fila[i];
       let f = Math.max(0, Math.min(alto - 1, Math.floor(v)));
       const pos = q * p.puntos[f], brazo = Math.abs(pos - Math.floor(pos) - 0.5) * 2;
-      if (!fino) f = Math.max(0, Math.min(alto - 1, Math.floor(v + (m.tipo[i] ? brazo - 0.5 : 1 - brazo) * 0.45)));
+      if (!fino && !crochet) f = Math.max(0, Math.min(alto - 1, Math.floor(v + (m.tipo[i] ? brazo - 0.5 : 1 - brazo) * 0.45)));
       const n = p.puntos[f], x = gajo * p.ancho + vivos[f][Math.min(n - 1, Math.floor(q * n))];
-      if (!fino) { const b = brazo * (1 - brazo) * 4; luz *= 0.74 + 0.3 * b; }
+      if (!fino) { const b = crochet ? Math.sin(Math.PI * (v - Math.floor(v))) * (1 - brazo ** 4 * 0.5) : brazo * (1 - brazo) * 4; luz *= 0.74 + 0.3 * b; }
       if (m.tipo[i]) luz *= Math.floor(pos) % 2 ? 0.76 : 1.06;   // elástico
       luz = Math.abs(luz) * (1 + ((((x * 73856093) ^ (f * 19349663)) >>> 3) % 9 - 4) * 0.006);   // la lana nunca es del todo pareja
       const color = rgb[d.celdas[((alto - 1 - f) % d.filas) * d.columnas + (x % d.columnas)]], o = i * 4;
@@ -2833,10 +3146,10 @@ globalThis.Hilos = (() => {
   alPulsar('anadir', anadirLibre);
   alPulsar('anadir-lana', anadirLibre);
   async function quitarEn(i) {
-    const usos = vivo.celdas.filter((c) => c === i).length;
+    const usos = (esTela() ? [...vivo.tela.urdimbre, ...vivo.tela.trama] : vivo.celdas).filter((c) => c === i).length;
     const destino = letra(i === 0 ? 1 : 0);
     if (usos && !(await preguntar(`¿Quitar el color ${letra(i)}?`,
-      `Se usa en ${usos} ${usos === 1 ? 'punto, que pasará' : 'puntos, que pasarán'} al color ${destino}. Las letras de los colores siguientes se reajustan. Puedes deshacerlo.`, 'Quitar color'))) return false;
+      `Se usa en ${usos} ${esTela() ? 'hilos y pasadas, que pasarán' : usos === 1 ? 'punto, que pasará' : 'puntos, que pasarán'} al color ${destino}. Las letras de los colores siguientes se reajustan. Puedes deshacerlo.`, 'Quitar color'))) return false;
     if (activo > i) activo--;   // seguir pintando con la misma lana
     aplicar(M.quitarColor(vivo, i));
     return true;
@@ -2845,7 +3158,7 @@ globalThis.Hilos = (() => {
   alPulsar('deshacer', () => mover(M.deshacer, 'Deshecho'));
   alPulsar('rehacer', () => mover(M.rehacer, 'Rehecho'));
   alPulsar('vaciar', () => {
-    aplicar({ ...vivo, celdas: vivo.celdas.map(() => 0) });
+    aplicar(esTela() ? M.retejer({ ...vivo, tela: { ...vivo.tela, urdimbre: vivo.tela.urdimbre.map(() => 0), trama: vivo.tela.trama.map(() => 0) } }) : { ...vivo, celdas: vivo.celdas.map(() => 0) });
     $('voz').textContent = 'Gráfico vacío. Puedes deshacerlo.';
   });
   for (const r of document.getElementsByName('modo')) {
@@ -3144,23 +3457,25 @@ globalThis.Hilos = (() => {
     const crear = (tipo, texto = '', clase = '') => { const e = document.createElement(tipo); e.textContent = texto; e.className = clase; return e; };
     const svg = (codigo) => { const e = crear('div'); e.innerHTML = codigo; return e; };   // solo números y colores ya validados
 
-    const datos = [`Motivo de ${d.columnas} puntos × ${d.filas} filas, repetido ${d.repeticion.horizontal} × ${d.repeticion.vertical}: ${t.columnas} puntos × ${t.filas} filas en total.`];
+    const { col, fil, nombre: conQue } = TECNICAS[d.tecnica], una = d.repeticion.horizontal * d.repeticion.vertical === 1;
+    const datos = [`${conQue}. ${una ? '' : `Motivo de ${cuantos(d.columnas, col)} × ${cuantos(d.filas, fil)}, repetido ${d.repeticion.horizontal} × ${d.repeticion.vertical}: `}${cuantos(t.columnas, col)} × ${cuantos(t.filas, fil)} en total.`];
     if (pz) datos.unshift(`${NOMBRE_FORMA[d.forma]}${pz.circular ? `, ${pz.gajos} ${pz.gajos === 1 ? 'gajo' : 'gajos'}` : ''}.`);
     if (pz && medidasForma(d, pz, t)) datos.push(`Medida aproximada: ${medidasForma(d, pz, t)}.`);
     else if (enPalabras(t)) datos.push(`Pieza completa: ${enPalabras(t)}, aproximadamente.`);
     if (d.muestra.puntos || d.muestra.filas) {
       const n = (v) => v.toLocaleString('es');
-      datos.push(`Muestra en 10 × 10 cm: ${[d.muestra.puntos && `${n(d.muestra.puntos)} puntos`, d.muestra.filas && `${n(d.muestra.filas)} filas`].filter(Boolean).join(' × ')}.`);
+      datos.push(`Muestra en 10 × 10 cm: ${[d.muestra.puntos && `${n(d.muestra.puntos)} ${col[1]}`, d.muestra.filas && `${n(d.muestra.filas)} ${fil[1]}`].filter(Boolean).join(' × ')}.`);
     }
 
     const tabla = crear('table', '', 'p-clave'), cab = tabla.insertRow();
-    for (const x of ['', 'Lana', 'Puntos en total']) cab.append(crear('th', x));
+    for (const x of ['', 'Lana', esTela(d) ? 'Hilos y pasadas' : 'Puntos en total']) cab.append(crear('th', x));
     d.paleta.forEach((c, i) => {
       const f = tabla.insertRow(), usos = usosColor[i];
       const celda = f.insertCell();
       celda.innerHTML = `<svg width="6mm" height="6mm" viewBox="0 0 6 6"><use href="#p-s${i}" width="6" height="6"/><rect x=".1" y=".1" width="5.8" height="5.8" fill="none" stroke="#333" stroke-width=".2"/></svg>`;
       f.insertCell().textContent = `${letra(i)}${d.lanas[i] ? ': ' + d.lanas[i] : ''}`;
-      f.insertCell().textContent = usos.toLocaleString('es');
+      const cuenta = (l) => l.filter((x) => x === i).length;
+      f.insertCell().textContent = esTela(d) ? `${cuenta(d.tela.urdimbre)} de urdimbre, ${cuenta(d.tela.trama)} de trama` : usos.toLocaleString('es');
     });
 
     // La vista completa puede estar oculta en pantalla, y oculta no tiene ancho que medir.
@@ -3176,7 +3491,8 @@ globalThis.Hilos = (() => {
     const defs = svg(`<svg width="0" height="0" style="position:absolute">${simbolosSvg(d, enColor)}</svg>`);
     caja.replaceChildren(defs, crear('h2', d.nombre || 'Motivo sin nombre'), ...(d.descripcion ? [crear('p', d.descripcion)] : []), ...datos.map((x) => crear('p', x)), resumen,
       ...(pz ? [crear('p', !cabe ? 'La pieza es demasiado grande para dibujarla entera: el gráfico muestra un motivo y la tabla del final, los puntos de cada fila.' : pz.circular ? `${pz.unicos === pz.gajos ? 'El gráfico muestra la vuelta entera.' : `El gráfico muestra ${pz.unicos === 1 ? 'un gajo' : `${pz.unicos} gajos`}: repítelo ${pz.gajos / pz.unicos} veces en cada vuelta.`} Las celdas grises no se tejen.${M.vueltaDe(d) ? ` Las vueltas 1 a ${2 * M.vueltaDe(d)} son el borde, en elástico: se dobla hacia fuera por la vuelta ${M.vueltaDe(d)}, así que lo de debajo queda a la vista por el revés.` : ''}` : 'El gráfico muestra la pieza entera. Las celdas grises no se tejen.')] : []),
-      crear('p', pz?.circular ? 'Se lee de abajo arriba, con todas las vueltas de derecha a izquierda.' : 'El gráfico se lee de abajo arriba. En plano, las filas impares van de derecha a izquierda y las pares, de izquierda a derecha. En circular, todas de derecha a izquierda.'));
+      ...(esTela(d) ? textoMontaje(d).map((x) => crear('p', x)) : []),
+      crear('p', esTela(d) ? 'En el gráfico, la pasada 1 está abajo y el hilo 1 a la derecha. Cada celda es un cruce y enseña el color del hilo que queda encima.' : d.tecnica === 'tapiz' ? 'El gráfico se lee de abajo arriba. Cada fila son dos pasadas, una de ida y otra de vuelta, con cada color solo en su zona.' : pz?.circular ? 'Se lee de abajo arriba, con todas las vueltas de derecha a izquierda.' : 'El gráfico se lee de abajo arriba. En plano, las filas impares van de derecha a izquierda y las pares, de izquierda a derecha. En circular, todas de derecha a izquierda.'));
 
     const ponerTramos = () => {
       if (!pz) return;
@@ -3197,7 +3513,7 @@ globalThis.Hilos = (() => {
     hojas.forEach(([p, f], i) => {
       const h = svg(graficoSvg(dg, HOJA.celdaMin, ...p, ...f));
       h.className = 'p-hoja sola';
-      h.prepend(crear('p', `Gráfico ${i + 1} de ${hojas.length}: puntos ${p[0]} a ${p[1]}, filas ${f[0]} a ${f[1]}`));
+      h.prepend(crear('p', `Gráfico ${i + 1} de ${hojas.length}: ${col[1]} ${p[0]} a ${p[1]}, ${fil[1]} ${f[0]} a ${f[1]}`));
       caja.append(h);
     });
     ponerTramos();
@@ -3661,7 +3977,7 @@ globalThis.Hilos = (() => {
   function llevarAlEditor(prenda, d, lanas) {
     const usadas = lanas.map((_, i) => i).filter((i) => d.figura.celdas.includes(i));
     const forma = { 'Chal triangular': 'triangulo', 'Suéter con canesú circular': 'canesu' }[prenda.nombre] ?? (prenda.nombre.startsWith('Gorro') ? 'gorro' : 'rectangulo');
-    const n = M.crearDiseno({ ...vivo, columnas: d.figura.ancho, filas: d.figura.alto, forma, gajos: 1, vuelta: 0, cortes: null, paleta: usadas.map((i) => misHilos.lanas[lanas[i].i].color), lanas: usadas.map((i) => nombreLana(misHilos.lanas[lanas[i].i], lanas[i].i)) });
+    const n = M.crearDiseno({ ...vivo, columnas: d.figura.ancho, filas: d.figura.alto, forma, gajos: 1, vuelta: 0, cortes: null, tecnica: 'agujas', tela: null, repeticion: { horizontal: 1, vertical: 1 }, paleta: usadas.map((i) => misHilos.lanas[lanas[i].i].color), lanas: usadas.map((i) => nombreLana(misHilos.lanas[lanas[i].i], lanas[i].i)) });
     n.celdas = d.figura.celdas.map((c) => usadas.indexOf(c));
     n.muestra = vivo.muestra;
     const ir = document.querySelector('[name=seccion][value=dibujar]');

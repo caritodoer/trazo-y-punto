@@ -37,11 +37,18 @@
 - Ancho del gajo a elegir; pasar de la vuelta entera a un gajo repetido, y al revés, conserva los menguados.
 - Sin comprobar: la silueta del 3D contra una pieza tejida.
 
+## Hecho: octava entrega, agujas, crochet y telar en el editor
+- La técnica se elige al empezar y se ve siempre arriba.
+- Crochet: una celda es un punto bajo.
+- Telar de rayas y cuadros: se da color a cada hilo de urdimbre y a cada pasada de trama; la tela se calcula con tafetán, esterilla o sarga. Con secuencias, repetición e instrucciones de montaje.
+- Telar de tapiz: la trama cubre la urdimbre y se dibuja libremente.
+- Pendiente: que alguien que use telar revise las instrucciones; bastidor triangular en el editor; figuras levantando hilos a mano; otros puntos de crochet.
+
 ## Siguiente
 1. **Texturas** a dos agujas y, con la misma base, crochet en cuadrícula. Cada celda guardará color y punto.
 2. **Suéter en el editor**: colocar el motivo pieza a pieza e imprimir cada una.
 3. **Mis hilos**: tomar las lanas de la biblioteca; añadir crochet, tapiz y bordado.
-4. **Telar** de trama y urdimbre en el editor y, al final, crochet libre.
+4. **Telar triangular** en el editor y, al final, crochet libre.
 
 ## Cuentas y comunidad
 Un login necesita un servidor que guarde los datos y compruebe quién entra. Por eso va en dos pasos.
