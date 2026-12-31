@@ -52,6 +52,11 @@
 - Ayuda siempre a mano, distinta para agujas, crochet, telar y tapiz.
 - Pendiente: que alguien con experiencia revise los consejos de cada técnica y las cifras de telar y tapiz, que son las menos seguras.
 
+## Hecho: décima entrega, sección «Mis diseños»
+- Lista propia en el menú: leer el patrón sin abrirlo en el editor, editar, duplicar, imprimir, descargar y eliminar, con opción de recuperar lo último eliminado.
+- Sigue guardándose solo en el navegador. Verlos desde varios dispositivos necesita cuentas y un servidor.
+- Pendiente: copia de todos los diseños en un solo archivo.
+
 ## Más adelante: aprender desde cero
 Una sección para principiantes, aparte del editor y enlazada desde la ayuda:
 - Dos agujas: montar, derecho, revés, aumentar, menguar, cerrar.

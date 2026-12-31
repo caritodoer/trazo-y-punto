@@ -257,6 +257,44 @@ dialog.ancho { width: min(56rem, calc(100vw - 1.5rem)); }
 @media (max-width: 860px) { .vistas { order: -1; } }
 @media (max-width: 480px) { .utiles { grid-template-columns: repeat(4, 1fr); } .inicio .boton { padding-inline: 1rem; } #estado-guardado { font-size: .875rem; } }
 
+/* Mis diseños */
+.lista-cuerpo { max-width: 1320px; margin: auto; padding: 0 clamp(1rem, 5vw, 4rem) 6rem; }
+.lista-disenos h1 { padding-bottom: clamp(1.5rem, 5vh, 3rem); }
+.lista-cabeza { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
+#caja-buscar:not([hidden]) { display: flex; align-items: center; gap: .6rem; }
+.lista-cuerpo > .nota { max-width: 70ch; margin: 1.25rem 0; }
+#disenos-aviso:empty { display: none; }
+#caja-borrado { margin: 1rem 0; }
+#disenos { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 2.5rem 2rem; margin-top: 2rem; }
+#disenos canvas { height: 11rem; }
+#disenos strong { display: block; font-weight: 500; font-size: 1.0625rem; }
+#disenos .dato { display: block; }
+#disenos .grupo { margin-top: .6rem; gap: .25rem; }
+#disenos .grupo .discreto { padding-inline: .55rem; }
+#d-ver { width: min(60rem, calc(100vw - 1.5rem)); padding-top: 0; }
+#d-ver .cabecera { position: sticky; top: 0; z-index: 2; background: var(--papel); padding: 1rem 0; align-items: flex-start; }
+#d-ver .cabecera .discreto { padding-inline: .6rem; }
+.patron h2 { font: 300 clamp(1.5rem, 4vw, 2.25rem)/1.2 var(--serif); margin: .5rem 0 1rem; overflow-wrap: anywhere; }
+.patron p { margin: 0 0 .5rem; max-width: 70ch; overflow-wrap: anywhere; }
+.patron h3 { font-size: 1.0625rem; font-weight: 500; margin: 2rem 0 .5rem; }
+.patron .p-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1.5rem 2.5rem; align-items: center; margin: 1.5rem 0; }
+.patron .p-resumen canvas { max-width: 100%; max-height: 22rem; justify-self: center; }
+.patron .p-clave { border-collapse: collapse; width: 100%; }
+.patron .p-clave th { font-weight: 400; text-align: left; color: var(--tinta-suave); font-size: .875rem; }
+.patron .p-clave :is(td, th) { padding: .3rem .6rem .3rem 0; overflow-wrap: anywhere; }
+.patron .p-clave :is(td, th):last-child { text-align: right; padding-right: 0; }
+.patron .p-tramos { margin: 0; padding: 0; list-style: none; columns: 16rem; }
+.patron .p-hoja { margin-top: 1.5rem; }
+.patron .p-hoja svg { display: block; max-width: 100%; height: auto; }
+
+@media (max-width: 640px) {
+  #d-ver .cabecera { position: static; flex-direction: column-reverse; align-items: stretch; gap: .25rem; }
+  #ver-cerrar { align-self: flex-end; }
+  #d-ver .cabecera .grupo { gap: .25rem; }
+  #d-ver .cabecera .boton { padding-inline: .7rem; }
+  #d-ver .cabecera .discreto { padding-inline: .45rem; }
+}
+
 /* Pasos */
 .titulo-paso { margin: 0 0 -1rem; }
 .mesa { margin-top: 0; }
@@ -431,6 +469,7 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <legend class="solo-lector">Sección</legend>
     <div class="par">
       <label><input type="radio" name="seccion" value="dibujar" autocomplete="off" checked><span>Dibujar</span></label>
+      <label><input type="radio" name="seccion" value="disenos" autocomplete="off"><span>Mis diseños</span></label>
       <label><input type="radio" name="seccion" value="hilos" autocomplete="off"><span>Mis hilos</span></label>
     </div>
   </fieldset>
@@ -456,7 +495,7 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <label class="tejido" for="tecnica">Se teje con <select class="campo" id="tecnica"><option value="agujas">Dos agujas</option><option value="crochet">Crochet</option><option value="tela">Telar: rayas y cuadros</option><option value="tapiz">Telar: tapiz</option></select></label>
     <div class="grupo">
       <button class="boton principal" id="empezar-pieza" type="button" aria-haspopup="dialog">Empezar una pieza</button>
-      <button class="boton" id="mis-disenos" type="button" aria-haspopup="dialog">Mis diseños</button>
+      <button class="boton" id="mis-disenos" type="button">Ver mis diseños</button>
     </div>
   </div>
   <p class="nota" id="tec-nota"></p>
@@ -718,6 +757,24 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 </main>
 </div>
 
+<div class="lista-disenos" id="vista-disenos" role="main" hidden>
+  <h1>Todo lo que has diseñado.</h1>
+  <div class="lista-cuerpo">
+    <div class="lista-cabeza">
+      <div class="grupo">
+        <button class="boton principal" id="disenos-nueva" type="button" aria-haspopup="dialog">Empezar una pieza</button>
+        <button class="boton" id="disenos-copia" type="button">Abrir una copia</button>
+      </div>
+      <label id="caja-buscar" for="buscar-diseno" hidden>Buscar <input class="campo" id="buscar-diseno" type="search" autocomplete="off"></label>
+    </div>
+    <p class="nota">Cada diseño se guarda solo, en este navegador y en este dispositivo. No se ven desde otro teléfono u ordenador, y se pierden si borras los datos del navegador. Para tener una copia aparte, ábrelo con «Leer» y pulsa «Descargar».</p>
+    <div class="grupo" id="caja-borrado" role="status" hidden><span id="texto-borrado"></span><button class="boton" id="recuperar" type="button">Recuperar</button></div>
+    <p id="disenos-aviso" role="status"></p>
+    <p id="sin-disenos" hidden>Todavía no hay ninguno. En cuanto cambies algo en el editor, aparecerá aquí.</p>
+    <ul class="tarjetas" id="disenos"></ul>
+  </div>
+</div>
+
 <div class="hilos" id="vista-hilos" role="main" hidden>
   <h1>¿Qué puede nacer de lo que ya tienes?</h1>
   <div class="hilos-cuerpo">
@@ -862,14 +919,17 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
   <ul id="piezas"></ul>
 </dialog>
 
-<dialog id="d-disenos" class="ancho" aria-labelledby="t-mis-disenos">
+<dialog id="d-ver" class="ancho" aria-label="Patrón">
   <div class="cabecera">
-    <h2 id="t-mis-disenos">Mis diseños</h2>
-    <button class="boton discreto" id="cerrar-disenos" type="button">Cerrar</button>
+    <div class="grupo">
+      <button class="boton principal" id="ver-editar" type="button">Editar</button>
+      <button class="boton" id="ver-imprimir" type="button" aria-haspopup="dialog">Imprimir</button>
+      <button class="boton discreto" id="ver-descargar" type="button">Descargar</button>
+      <button class="boton discreto" id="ver-eliminar" type="button">Eliminar</button>
+    </div>
+    <button class="boton discreto" id="ver-cerrar" type="button">Cerrar</button>
   </div>
-  <p class="nota">Se guardan solos en este navegador. Toca uno para seguir con él.</p>
-  <p id="sin-disenos" hidden>Todavía no hay ninguno. En cuanto dibujes algo, aparecerá aquí.</p>
-  <ul class="tarjetas" id="disenos"></ul>
+  <div class="patron" id="ver-patron"></div>
 </dialog>
 
 <dialog id="d-historial" class="ancho" aria-labelledby="t-historial">
@@ -906,7 +966,7 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <p>También sirve para saber si te alcanza la lana. Cuenta siempre con un margen: comprar de menos es peor que tener un ovillo de más, porque el mismo color puede variar entre baños de tinte.</p>
   </details>
   <details class="banda" id="a-deshacer"><summary><h3>Guardar, deshacer y recuperar</h3></summary>
-    <p>Todo se guarda solo en «Mis diseños», en este navegador. «Deshacer» va paso a paso e «Historial» te deja volver a cualquier momento.</p>
+    <p>Todo se guarda solo en este navegador. La lista está arriba, en «Mis diseños»: ahí puedes leer cada patrón, editarlo, duplicarlo o eliminarlo. «Deshacer» va paso a paso e «Historial» te deja volver a cualquier momento.</p>
     <p>Para pasarlo a otro dispositivo o tener una copia segura, usa «Descargar una copia», en el paso 5.</p>
   </details>
 </dialog>
@@ -1344,7 +1404,7 @@ globalThis.Motivo = (() => {
     return JSON.stringify({ formato: FORMATO, version: 1, nombre: d.nombre, descripcion: d.descripcion || undefined, columnas: d.columnas, filas: d.filas,
       paleta: d.paleta, lanas: d.lanas.some(Boolean) ? d.lanas : undefined, muestra: d.muestra, repeticion: d.repeticion,
       forma: d.forma === 'rectangulo' ? undefined : d.forma, cuello: d.forma === 'canesu' ? d.cuello : undefined, gajos: d.gajos > 1 ? d.gajos : undefined, vuelta: d.vuelta || undefined, cortes: d.cortes ?? undefined,
-      tecnica: d.tecnica === 'agujas' ? undefined : d.tecnica, tela: d.tecnica === 'tela' ? d.tela : undefined, grosor: d.grosor || undefined, grosorTrama: d.grosorTrama || undefined, objetivo: d.objetivo ?? undefined, celdas });
+      tecnica: d.tecnica === 'agujas' ? undefined : d.tecnica, tela: d.tecnica === 'tela' ? { ligamento: d.tela.ligamento, urdimbre: d.tela.urdimbre, trama: d.tela.trama } : undefined, grosor: d.grosor || undefined, grosorTrama: d.grosorTrama || undefined, objetivo: d.objetivo ?? undefined, celdas });
   }
   function importar(texto) {
     const mal = (error) => ({ ok: false, error });
@@ -2570,7 +2630,7 @@ globalThis.Hilos = (() => {
     anunciar();
   });
   document.addEventListener('keydown', (e) => {
-    if (enHilos()) return;
+    if (document.body.classList.contains('en-otra')) return;
     if (e.key === 'Escape' && colocando && !document.querySelector('dialog[open]')) { cancelarColocar(); return; }
     if (e.key === 'Escape' && (sel || herramienta() === 'pegar') && !document.querySelector('dialog[open]')) { sel = null; usar('seleccionar'); return; }
     if (sel && (e.ctrlKey || e.metaKey) && !e.target.matches('.campo') && !document.querySelector('dialog[open]') && 'cx'.includes(e.key.toLowerCase())) {
@@ -2913,7 +2973,7 @@ globalThis.Hilos = (() => {
     const t = document.querySelector('[name=ayuda-con]:checked').value, A = AYUDA_POR[t];
     const dibujar = { agujas: 'Elige un color y una herramienta y toca el gráfico, o usa «Colocar un motivo». La vista de al lado cambia al momento.', tela: 'Da color a los hilos: la tira de arriba es la urdimbre y la de la izquierda, la trama. «Elegir rayas o cuadros» te da un punto de partida.' };
     $('ayuda-pasos').replaceChildren(...[
-      ['Elige la pieza', 'En «Empezar una pieza» eliges con qué tejes y qué quieres hacer. Lo que tenías abierto se guarda en «Mis diseños».'],
+      ['Elige la pieza', 'En «Empezar una pieza» eliges con qué tejes y qué quieres hacer. Lo que tenías abierto queda guardado arriba, en «Mis diseños».'],
       ['Lana y muestra', `${t === 'tela' || t === 'tapiz' ? 'Elige el grosor de la urdimbre y, si es otro, el de la trama.' : 'Elige el grosor de la lana.'} Con eso ya hay un cálculo aproximado. Cuando tengas tu muestra, escríbela: es lo que hace que la pieza mida lo que quieres.`],
       ['Medidas', 'Escribe los centímetros que buscas. Mientras no hayas dibujado, el gráfico se ajusta solo. Si ya hay dibujo, te propone el cambio y decides tú.'],
       ['Dibuja', dibujar[t] ?? dibujar.agujas],
@@ -2947,12 +3007,14 @@ globalThis.Hilos = (() => {
       return a.ok ? { id, fecha: Number(r.fecha) || 0, diseno: a.diseno, texto: r.actual, pasado: (Array.isArray(r.pasado) ? r.pasado : []).map((t) => M.importar(String(t))).filter((x) => x.ok).map((x) => x.diseno) } : null;
     } catch { return null; }
   }
+  // Abrir un diseño sin cambiarlo no le cambia la fecha.
+  const leerFecha = (id, actual) => { try { const r = JSON.parse(leer(CLAVE_DISENO + id)); return r.actual === actual ? r.fecha : null; } catch { return null; } };
   function guardarDiseno(id, d, pasado) {
-    const actual = texto(d);
+    const actual = texto(d), antes = leerFecha(id, actual);
     let pasos = pasado.slice(-PASOS_GUARDADOS).map(texto);
     while (pasos.join('').length > 400000) pasos = pasos.slice(1);
     for (const p of [pasos, []]) {   // si no caben los pasos, al menos el diseño
-      try { almacen.setItem(CLAVE_DISENO + id, JSON.stringify({ fecha: Date.now(), actual, pasado: p })); return true; } catch { /* sin sitio */ }
+      try { almacen.setItem(CLAVE_DISENO + id, JSON.stringify({ fecha: antes ?? Date.now(), actual, pasado: p })); return true; } catch { /* sin sitio */ }
     }
     return false;
   }
@@ -2966,7 +3028,7 @@ globalThis.Hilos = (() => {
     let bien = guardarDiseno(idActual, hist.presente, hist.pasado);
     if (bien) { bien = M.guardar(almacen, hist.presente); try { almacen.setItem(CLAVE_ABIERTO, idActual); } catch { bien = false; } }
     $('estado-guardado').classList.toggle('error', !bien);
-    $('estado-guardado').textContent = bien ? `Guardado a las ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}` : 'No se ha podido guardar: descarga una copia';
+    $('estado-guardado').textContent = bien ? `Guardado en Mis diseños, ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}` : 'No se ha podido guardar: descarga una copia';
   }
   function mostrarDiseno(id, d, pasado = []) {
     idActual = id;
@@ -3006,33 +3068,113 @@ globalThis.Hilos = (() => {
     return c;
   }
   const fechaCorta = (f) => new Date(f).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  /* Sección «Mis diseños»: leer, editar, duplicar, descargar y eliminar */
+  let leyendo = null, borrado = null;
+  const nombreDiseno = (d) => d.nombre || 'Sin nombre';
+  function medidaCorta(d) {
+    const t = M.total(d);
+    return [t.ancho && cm(t.ancho), t.alto && cm(M.esRedonda(d) ? (t.alto * (t.filas - M.vueltaDe(d))) / t.filas : t.alto)].filter(Boolean).join(' × ');
+  }
+  function ir(seccion) {
+    const r = document.querySelector(`[name=seccion][value=${seccion}]`);
+    if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change')); }
+    scrollTo(0, 0);
+  }
+  function editarDiseno(x) {
+    ir('dibujar');
+    if (x.id === idActual) return;
+    reciente = false;
+    mostrarDiseno(x.id, x.diseno, x.pasado);
+  }
+  function duplicarDiseno(x) {
+    const usados = new Set(listaDisenos().map((y) => y.diseno.nombre)), base = nombreDiseno(x.diseno).replace(/ \(copia(?: \d+)?\)$/, '').slice(0, M.LIMITES.nombre - 11);
+    let nombre = `${base} (copia)`;
+    for (let i = 2; usados.has(nombre); i++) nombre = `${base} (copia ${i})`;
+    const bien = guardarDiseno(nuevoId(), { ...x.diseno, nombre }, []);
+    mostrarMisDisenos();
+    $('disenos-aviso').textContent = bien ? 'Copia creada.' : 'No cabe otra copia en este navegador. Descarga algún diseño y elimínalo de aquí.';
+  }
+  async function eliminarDiseno(x) {
+    const nombre = nombreDiseno(x.diseno), clave = CLAVE_DISENO + x.id;
+    if (!(await preguntar(`¿Eliminar «${nombre}»?`, 'Se quitará de este navegador, con sus pasos anteriores. Podrás recuperarlo solo mientras sigas en esta pantalla.', 'Eliminar'))) return false;
+    const guardado = leer(clave), estaba = x.id === idActual;
+    try { almacen.removeItem(clave); } catch { /* sin acceso */ }
+    if (leer(clave) !== null) { $('disenos-aviso').textContent = 'No se ha podido eliminar.'; return false; }
+    if (estaba) soltarActual();
+    borrado = { clave, guardado, nombre };
+    mostrarMisDisenos();
+    $('recuperar').focus();
+    return true;
+  }
+  // El editor no puede seguir con un diseño eliminado: pasa al más reciente o, si no queda ninguno, al ejemplo sin guardar.
+  function soltarActual() {
+    const otro = listaDisenos()[0];
+    reciente = false;
+    if (otro) { mostrarDiseno(otro.id, otro.diseno, otro.pasado); return; }
+    const id = nuevoId();
+    mostrarDiseno(id, ejemplo());
+    for (const k of [CLAVE_DISENO + id, CLAVE_ABIERTO, 'motivo-punto:actual']) try { almacen.removeItem(k); } catch { /* sin acceso */ }
+    intacto = true;
+    $('estado-guardado').textContent = 'Se guardará solo';
+  }
+  $('recuperar').addEventListener('click', () => {
+    if (!borrado) return;
+    let bien = true;
+    try { almacen.setItem(borrado.clave, borrado.guardado); } catch { bien = false; }
+    const { nombre } = borrado;
+    if (bien) borrado = null;
+    mostrarMisDisenos();
+    $('disenos-aviso').textContent = bien ? `«${nombre}» está otra vez en la lista.` : 'No se ha podido recuperar.';
+  });
   function mostrarMisDisenos() {
-    const lista = listaDisenos();
+    const lista = listaDisenos(), busca = $('buscar-diseno').value.trim().toLowerCase();
+    const vistos = lista.filter((x) => `${nombreDiseno(x.diseno)} ${x.diseno.descripcion} ${TECNICAS[x.diseno.tecnica].nombre} ${NOMBRE_FORMA[x.diseno.forma]}`.toLowerCase().includes(busca));
     $('sin-disenos').hidden = lista.length > 0;
-    $('disenos').replaceChildren(...lista.map((x) => {
-      const li = crearE('li'), b = crearE('button', 'tarjeta'), nombre = x.diseno.nombre || 'Sin nombre', abierto = x.id === idActual;
+    $('caja-buscar').hidden = lista.length < 7 && !busca;
+    $('disenos-aviso').textContent = lista.length && !vistos.length ? 'Ningún diseño coincide con la búsqueda.' : '';
+    $('caja-borrado').hidden = !borrado;
+    if (borrado) $('texto-borrado').textContent = `«${borrado.nombre}» eliminado.`;
+    $('disenos').replaceChildren(...vistos.map((x) => {
+      const d = x.diseno, li = crearE('li'), b = crearE('button', 'tarjeta'), nombre = nombreDiseno(d), abierto = x.id === idActual, g = crearE('div', 'grupo');
       b.type = 'button';
-      b.append(miniatura(x.diseno), nombre, crearE('span', 'dato', `${TECNICAS[x.diseno.tecnica].nombre} · ${abierto ? 'Abierto ahora' : fechaCorta(x.fecha)}`));
-      b.addEventListener('click', () => {
-        $('d-disenos').close();
-        if (abierto) return;
-        reciente = false;
-        mostrarDiseno(x.id, x.diseno, x.pasado);
-      });
-      const boton = (t, fn) => { const q = crearE('button', 'boton discreto', t); q.type = 'button'; q.setAttribute('aria-label', `${t} ${nombre}`); q.addEventListener('click', fn); return q; };
-      const g = crearE('div', 'grupo');
-      g.append(boton('Duplicar', () => { guardarDiseno(nuevoId(), { ...x.diseno, nombre: `${nombre} (copia)`.slice(0, M.LIMITES.nombre) }, []); mostrarMisDisenos(); }));
-      if (!abierto) g.append(boton('Borrar', async () => {
-        if (!(await preguntar(`¿Borrar «${nombre}»?`, 'Se borrará de este navegador, con sus pasos anteriores. No se puede deshacer.', 'Borrar diseño'))) return;
-        try { almacen.removeItem(CLAVE_DISENO + x.id); } catch { /* sin acceso */ }
-        mostrarMisDisenos();
-      }));
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.append(miniatura(d), crearE('strong', '', nombre), crearE('span', 'dato', [`${TECNICAS[d.tecnica].nombre}${d.forma === 'rectangulo' ? '' : `, ${NOMBRE_FORMA[d.forma].toLowerCase()}`}`, medidaCorta(d)].filter(Boolean).join(' · ')),
+        crearE('span', 'dato', `${abierto ? 'Abierto en el editor · ' : ''}${fechaCorta(x.fecha)}`));
+      b.addEventListener('click', () => leerPatron(x));
+      const boton = (t, fn, clase = 'boton discreto') => { const q = crearE('button', clase, t); q.type = 'button'; q.setAttribute('aria-label', `${t} ${nombre}`); q.addEventListener('click', fn); return q; };
+      g.append(boton('Editar', () => editarDiseno(x), 'boton'), boton('Leer', () => leerPatron(x)), boton('Duplicar', () => duplicarDiseno(x)), boton('Eliminar', () => eliminarDiseno(x)));
       li.append(b, g);
       return li;
     }));
   }
-  $('mis-disenos').addEventListener('click', () => { confirmarCambio(); mostrarMisDisenos(); $('d-disenos').showModal(); });
-  $('cerrar-disenos').addEventListener('click', () => $('d-disenos').close());
+  // Prepara el patrón de cualquier diseño sin abrirlo: el dibujo se calcula con él y después vuelve el que estaba.
+  function conDiseno(d, fn) {
+    const antes = vivo, giroAntes = giro, vista = $('vista-dibujar'), oculta = vista.hidden, marcada = document.querySelector('[name=vista]:checked');
+    vista.hidden = false;
+    if (d !== antes) { vivo = d; giro = 0; document.querySelector('[name=vista][value=pieza]').checked = true; }
+    try { return fn(); } finally {
+      if (d !== antes) { vivo = antes; giro = giroAntes; marcada.checked = true; refrescar(); }
+      vista.hidden = oculta;
+    }
+  }
+  function rellenarLectura() { conDiseno(leyendo.diseno, () => prepararImpresion($('ver-patron'), true)); }
+  function leerPatron(x) {
+    leyendo = x;
+    $('impresion').replaceChildren();   // sus símbolos comparten nombre con los de aquí
+    rellenarLectura();
+    $('d-ver').showModal();
+    $('d-ver').scrollTop = 0;
+  }
+  $('d-ver').addEventListener('close', () => { leyendo = null; $('ver-patron').replaceChildren(); });
+  $('ver-cerrar').addEventListener('click', () => $('d-ver').close());
+  $('ver-editar').addEventListener('click', () => { const x = leyendo; $('d-ver').close(); editarDiseno(x); });
+  $('ver-imprimir').addEventListener('click', () => $('d-imprimir').showModal());
+  $('ver-descargar').addEventListener('click', () => descargarDiseno(leyendo.diseno));
+  $('ver-eliminar').addEventListener('click', async () => { const x = leyendo; if (await eliminarDiseno(x)) { $('d-ver').close(); $('recuperar').focus(); } });
+  $('buscar-diseno').addEventListener('input', mostrarMisDisenos);
+  $('mis-disenos').addEventListener('click', () => ir('disenos'));
+  $('disenos-nueva').addEventListener('click', () => { confirmarCambio(); elegirPieza(vivo.tecnica); });
+  $('disenos-copia').addEventListener('click', () => $('archivo').click());
 
   /* ---------- Historial: volver a cualquier paso ---------- */
   function describirCambio(a, b) {
@@ -3268,6 +3410,7 @@ globalThis.Hilos = (() => {
       if (tecnica === vivo.tecnica) n.muestra = vivo.muestra;   // la muestra de otra técnica no sirve
       if (o.vuelta) n.celdas = n.celdas.map((_, i) => (Math.floor(i / n.columnas) >= n.filas - 2 * o.vuelta ? 1 : 0));   // el borde, en el color B
       $('d-piezas').close();
+      ir('dibujar');
       abrirNuevo({ ...conAjuste(n), descripcion: '' }, nombre);
       $('paso-lana').open = $('paso-medidas').open = true;   // lo siguiente es la lana
       $('paso-lana').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -3669,15 +3812,15 @@ globalThis.Hilos = (() => {
   $('cuello').addEventListener('change', confirmarCambio);
 
   /* ---------- Archivos ---------- */
-  $('exportar').addEventListener('click', () => {
-    confirmarCambio();
-    const url = URL.createObjectURL(new Blob([M.exportar(vivo)], { type: 'application/json' }));
+  $('exportar').addEventListener('click', () => { confirmarCambio(); descargarDiseno(vivo); });
+  function descargarDiseno(d) {
+    const url = URL.createObjectURL(new Blob([M.exportar(d)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = M.nombreArchivo(vivo.nombre);
+    a.download = M.nombreArchivo(d.nombre);
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-  });
+  }
   $('importar').addEventListener('click', () => $('archivo').click());
   $('archivo').addEventListener('change', async (e) => {
     const f = e.target.files[0];
@@ -3688,7 +3831,8 @@ globalThis.Hilos = (() => {
       r = f.size > M.LIMITES.bytesArchivo ? { ok: false, error: 'El archivo es demasiado grande para ser un motivo.' } : M.importar(await f.text());
     } catch { r = { ok: false, error: 'No se ha podido leer el archivo.' }; }
     e.target.value = '';   // permite volver a elegir el mismo archivo
-    if (!r.ok) { $('error-archivo').textContent = `${r.error} Tu motivo actual no ha cambiado.`; return; }
+    if (!r.ok) { $('error-archivo').textContent = $('disenos-aviso').textContent = `${r.error} Tus diseños no han cambiado.`; return; }
+    ir('dibujar');
     const d = r.diseno;
     abrirNuevo(d, d.nombre);
     avisar('Copia abierta. El diseño anterior sigue en «Mis diseños».');
@@ -3729,9 +3873,9 @@ globalThis.Hilos = (() => {
     return `<svg width="${W + 6}mm" height="${H + 4}mm" viewBox="-.3 -.3 ${W + 6} ${H + 4}">${s.join('')}</g></svg>`;
   }
 
-  function prepararImpresion() {
+  function prepararImpresion(caja = $('impresion'), enColor = !$('imp-simbolos').checked) {
     const d = vivo, t = M.total(d), pz = M.pieza(d), cabe = pz && pz.ancho * pz.unicos * pz.alto <= 40000, dg = cabe ? M.graficoPieza(d, pz) : d;
-    const usosColor = M.usosPorColor(d), enColor = !$('imp-simbolos').checked, caja = $('impresion');
+    const usosColor = M.usosPorColor(d);
     const crear = (tipo, texto = '', clase = '') => { const e = document.createElement(tipo); e.textContent = texto; e.className = clase; return e; };
     const svg = (codigo) => { const e = crear('div'); e.innerHTML = codigo; return e; };   // solo números y colores ya validados
 
@@ -3805,10 +3949,17 @@ globalThis.Hilos = (() => {
     confirmarCambio(); $('d-imprimir').showModal(); });
   $('d-imprimir').addEventListener('close', () => {
     if ($('d-imprimir').returnValue !== 'si') return;
-    prepararImpresion();
+    imprimirAhora();
     window.print();
   });
-  addEventListener('beforeprint', () => { if (!enHilos()) prepararImpresion(); });   // también al imprimir desde el menú del navegador
+  // Con un patrón abierto en «Mis diseños» se imprime ese, no el del editor.
+  function imprimirAhora() {
+    if (!leyendo) { conDiseno(vivo, () => prepararImpresion()); return; }
+    $('ver-patron').replaceChildren();
+    conDiseno(leyendo.diseno, () => prepararImpresion());
+  }
+  addEventListener('afterprint', () => { if (leyendo && !$('ver-patron').children.length) { $('impresion').replaceChildren(); rellenarLectura(); } });
+  addEventListener('beforeprint', () => { if (!enHilos()) imprimirAhora(); });   // también al imprimir desde el menú del navegador
 
   /* ---------- Biblioteca de lanas ---------- */
   const B = globalThis.Biblioteca;
@@ -4414,12 +4565,18 @@ globalThis.Hilos = (() => {
 
   const enHilos = () => document.body.classList.contains('en-hilos');
   for (const r of document.getElementsByName('seccion')) r.addEventListener('change', () => {
-    const hilos = r.value === 'hilos';
+    const hilos = r.value === 'hilos', disenos = r.value === 'disenos';
+    confirmarCambio();
+    borrado = null;
     document.body.classList.toggle('en-hilos', hilos);
+    document.body.classList.toggle('en-otra', hilos || disenos);
     $('vista-hilos').hidden = !hilos;
-    $('vista-dibujar').hidden = hilos;
+    $('vista-disenos').hidden = !disenos;
+    $('vista-dibujar').hidden = hilos || disenos;
+    $('imprimir').hidden = disenos;
     $('imprimir').textContent = hilos ? 'Imprimir propuesta' : 'Imprimir patrón';
     if (hilos) calcularHilos();
+    else if (disenos) { $('buscar-diseno').value = ''; mostrarMisDisenos(); }
     else { if (!zoomPropio) encajar(); dibujar(); }
   });
 
@@ -4446,6 +4603,7 @@ globalThis.Hilos = (() => {
   let anchoAntes = innerWidth;
   addEventListener('resize', () => {
     if (enHilos()) { if (innerWidth !== anchoAntes) calcularHilos(); anchoAntes = innerWidth; return; }
+    if (!$('vista-disenos').hidden) { anchoAntes = innerWidth; return; }
     if (innerWidth !== anchoAntes && !zoomPropio) encajar();   // girar el teléfono, por ejemplo
     anchoAntes = innerWidth;
     dibujar();
