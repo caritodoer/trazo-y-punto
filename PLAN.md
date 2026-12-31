@@ -48,6 +48,7 @@
 - Orden: pieza, lana y muestra, medidas, dibujo, notas e impresión.
 - Los puntos salen de los centímetros buscados y de la muestra. Sin muestra se estiman por el grosor de la lana (0 a 7), y se avisa de que es una estimación.
 - Sin dibujo, el gráfico se ajusta solo; con dibujo, se propone el cambio.
+- En telar, la urdimbre y la trama tienen cada una su grosor. Cambia la separación estimada y cuánto se ve cada hilo. Falta llevarlo a «Mis hilos», que aún calcula con un grosor medio.
 - Ayuda siempre a mano, distinta para agujas, crochet, telar y tapiz.
 - Pendiente: que alguien con experiencia revise los consejos de cada técnica y las cifras de telar y tapiz, que son las menos seguras.
 

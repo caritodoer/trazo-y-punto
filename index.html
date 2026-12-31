@@ -471,7 +471,8 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
   <div class="ficha" id="ficha" role="region" aria-label="Lana, muestra y medidas" tabindex="-1">
     <details class="banda" id="paso-lana" open>
       <summary><h2>2. Lana y muestra</h2><span class="resumen" id="r-lana"></span></summary>
-      <label class="linea" for="grosor">Grosor <select class="campo" id="grosor"></select></label>
+      <label class="linea" for="grosor"><span id="l-grosor-lana">Grosor</span> <select class="campo" id="grosor"></select></label>
+      <label class="linea" for="grosor-trama" id="caja-trama" hidden>Grosor de la trama <select class="campo" id="grosor-trama"></select></label>
       <p class="nota" id="grosor-nota"></p>
       <p id="grosor-aviso" role="status"></p>
       <h3>Tu muestra</h3>
@@ -985,9 +986,9 @@ globalThis.Motivo = (() => {
   const repeticionValida = (n) => Number.isInteger(n) && n >= 1 && n <= LIMITES.maxRepeticion;
 
   // «lanas» guarda el nombre de la lana de cada color de la paleta, en el mismo orden.
-  function crearDiseno({ columnas, filas, paleta, nombre = '', descripcion = '', lanas = [], repeticion = REPETICION, forma = 'rectangulo', cuello = 45, gajos = 1, vuelta = 0, cortes = null, tecnica = 'agujas', tela = null, grosor = '', objetivo = null }) {
+  function crearDiseno({ columnas, filas, paleta, nombre = '', descripcion = '', lanas = [], repeticion = REPETICION, forma = 'rectangulo', cuello = 45, gajos = 1, vuelta = 0, cortes = null, tecnica = 'agujas', tela = null, grosor = '', grosorTrama = '', objetivo = null }) {
     if (!dimensionValida(columnas) || !dimensionValida(filas)) throw new RangeError('Dimensiones no válidas');
-    const d = { nombre, descripcion, columnas, filas, paleta: [...paleta], lanas: paleta.map((_, i) => lanas[i] ?? ''), celdas: Array(columnas * filas).fill(0), muestra: { puntos: null, filas: null }, repeticion: { ...repeticion }, forma, cuello, gajos, vuelta, cortes, tecnica, grosor, objetivo };
+    const d = { nombre, descripcion, columnas, filas, paleta: [...paleta], lanas: paleta.map((_, i) => lanas[i] ?? ''), celdas: Array(columnas * filas).fill(0), muestra: { puntos: null, filas: null }, repeticion: { ...repeticion }, forma, cuello, gajos, vuelta, cortes, tecnica, grosor, grosorTrama, objetivo };
     return tecnica === 'tela' ? retejer({ ...d, tela: { ligamento: tela?.ligamento ?? 'tafetan', urdimbre: hilosHasta(tela?.urdimbre ?? [0], columnas), trama: hilosHasta(tela?.trama ?? [1], filas) } }) : d;
   }
   const colorEn = (d, x, y) => d.celdas[y * d.columnas + x];
@@ -1122,9 +1123,24 @@ globalThis.Motivo = (() => {
   };
   const medidaValida = (n) => Number.isFinite(n) && n >= 1 && n <= 1000;
   // Lo que se usa para calcular: la muestra propia y, donde falte, lo habitual para ese grosor.
+  // En telar, «grosor» es el de la urdimbre y «grosorTrama» el de la trama; si falta uno, vale el otro.
+  const enTelar = (d) => d.tecnica === 'tela' || d.tecnica === 'tapiz';
+  const grosores = (d) => (enTelar(d) ? [d.grosor || d.grosorTrama, d.grosorTrama || d.grosor] : [d.grosor, d.grosor]);
+  function habitual(d) {
+    const [p, q] = grosores(d).map((g) => HABITUAL[d.tecnica][g]);
+    if (!p) return null;
+    // Entre dos hilos seguidos pasa uno de los otros: la separación suma los dos grosores.
+    const juntos = Math.round((2 * p * q) / (p + q));
+    return { agujas: [p, p * 1.38], crochet: [p, p * 1.1], tela: [juntos, juntos], tapiz: [juntos, q * 1.3] }[d.tecnica];   // en tapiz las pasadas van apretadas y solo cuenta la trama
+  }
   function densidad(d) {
-    const m = d.muestra, p = HABITUAL[d.tecnica][d.grosor], puntos = m.puntos ?? p ?? null;
-    return { puntos, filas: m.filas ?? (p ? Math.round(puntos * { agujas: 1.38, crochet: 1.1, tela: 1, tapiz: 1.3 }[d.tecnica]) : null) };
+    const m = d.muestra, h = habitual(d);
+    return { puntos: m.puntos ?? h?.[0] ?? null, filas: m.filas ?? (h ? Math.round((m.puntos ?? h[0]) * (h[1] / h[0])) : null) };
+  }
+  // Qué parte de su sitio llena cada hilo de la tela: menos de 1 deja ver el que pasa por debajo.
+  function cobertura(d) {
+    const e = densidad(d), [p, q] = grosores(d).map((g) => HABITUAL.tela[g]), en = (x) => Math.max(0.3, Math.min(1, 0.88 * x));
+    return p ? { urdimbre: en(e.puntos / p), trama: en(e.filas / q) } : { urdimbre: 0.88, trama: 0.88 };
   }
   // Sin dibujo: cada fila es de un solo color. En telar los hilos siguen su secuencia, así que siempre se puede cambiar de tamaño.
   const sinDibujo = (d) => d.tecnica === 'tela' || d.celdas.every((c, i) => c === d.celdas[i - (i % d.columnas)]);
@@ -1143,7 +1159,7 @@ globalThis.Motivo = (() => {
     else {
       const gajos = redonda ? gajosDe(d) * h0 : 1;
       horizontal = vertical = 1;
-      if (libre) { while (horizontal < maxRepeticion && (C / horizontal > max || gajos % horizontal)) horizontal++; while (vertical < maxRepeticion && F / vertical > max) vertical++; }
+      if (libre) { while (horizontal < maxRepeticion && (C / horizontal > max || (redonda && gajos % horizontal))) horizontal++; while (vertical < maxRepeticion && F / vertical > max) vertical++; }
       const paso = redonda ? (libre ? gajos / horizontal : d.columnas / gajosDe(d)) : d.tecnica === 'tela' && horizontal > 1 ? 4 : 1, pasoF = d.tecnica === 'tela' && vertical > 1 ? 4 : 1;
       const cabe = (n, p) => Math.max(min, p, Math.min(Math.floor(max / p) * p, Math.round(n / p) * p));
       columnas = cabe(C / horizontal, paso); filas = cabe(F / vertical, pasoF);
@@ -1182,7 +1198,7 @@ globalThis.Motivo = (() => {
     alto: densidad(d).filas ? (d.filas / densidad(d).filas) * 10 : null,
   });
   // Ancho ÷ alto de un punto. Sin muestra completa, una proporción habitual del punto jersey.
-  const proporcionPunto = ({ muestra: m, tecnica }) => (m.puntos && m.filas ? m.filas / m.puntos : { crochet: 1.1, tela: 1, tapiz: 1 }[tecnica] ?? 1.3);
+  const proporcionPunto = ({ muestra: m, tecnica, ...d }) => (m.puntos && m.filas ? m.filas / m.puntos : d.grosor || d.grosorTrama ? densidad({ ...d, muestra: m, tecnica }).filas / densidad({ ...d, muestra: m, tecnica }).puntos : { crochet: 1.1, tela: 1, tapiz: 1 }[tecnica] ?? 1.3);
 
   // La pieza completa: el motivo repetido. Nunca modifica el diseño.
   function total(d) {
@@ -1328,7 +1344,7 @@ globalThis.Motivo = (() => {
     return JSON.stringify({ formato: FORMATO, version: 1, nombre: d.nombre, descripcion: d.descripcion || undefined, columnas: d.columnas, filas: d.filas,
       paleta: d.paleta, lanas: d.lanas.some(Boolean) ? d.lanas : undefined, muestra: d.muestra, repeticion: d.repeticion,
       forma: d.forma === 'rectangulo' ? undefined : d.forma, cuello: d.forma === 'canesu' ? d.cuello : undefined, gajos: d.gajos > 1 ? d.gajos : undefined, vuelta: d.vuelta || undefined, cortes: d.cortes ?? undefined,
-      tecnica: d.tecnica === 'agujas' ? undefined : d.tecnica, tela: d.tecnica === 'tela' ? d.tela : undefined, grosor: d.grosor || undefined, objetivo: d.objetivo ?? undefined, celdas });
+      tecnica: d.tecnica === 'agujas' ? undefined : d.tecnica, tela: d.tecnica === 'tela' ? d.tela : undefined, grosor: d.grosor || undefined, grosorTrama: d.grosorTrama || undefined, objetivo: d.objetivo ?? undefined, celdas });
   }
   function importar(texto) {
     const mal = (error) => ({ ok: false, error });
@@ -1364,7 +1380,7 @@ globalThis.Motivo = (() => {
       forma: FORMAS.includes(o.forma) ? o.forma : 'rectangulo', cuello: cuelloValido(o.cuello) ? o.cuello : 45,
       gajos: Number.isInteger(o.gajos) && o.gajos >= 1 && o.gajos <= LIMITES.max ? o.gajos : 1,
       cortes: Array.isArray(o.cortes) && o.cortes.length <= LIMITES.max && o.cortes.every((n) => Number.isInteger(n) && n >= 1 && n <= NUNCA) ? o.cortes : null, vuelta: vueltaValida(o.vuelta) ? o.vuelta : 0, tecnica,
-      grosor: /^[0-7]$/.test(o.grosor) ? String(o.grosor) : '',
+      grosor: /^[0-7]$/.test(o.grosor) ? String(o.grosor) : '', grosorTrama: /^[0-7]$/.test(o.grosorTrama) ? String(o.grosorTrama) : '',
       objetivo: [o.objetivo?.ancho, o.objetivo?.alto].some(medidaValida) ? { ancho: medidaValida(o.objetivo.ancho) ? o.objetivo.ancho : null, alto: medidaValida(o.objetivo.alto) ? o.objetivo.alto : null } : null,
     }) };
   }
@@ -1392,7 +1408,7 @@ globalThis.Motivo = (() => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000000' : '#ffffff';
   }
 
-  return { densidad, UTIL, medidaValida, sinDibujo, planear, ajustarA, retejer, conHilos, periodo, urdimbreEncima, LIMITES, crearDiseno, colorEn, pintar, linea, numeroFila, numeroPunto, celdaDesdePosicion, crearHistorial, registrar, deshacer, rehacer,
+  return { enTelar, grosores, cobertura, densidad, UTIL, medidaValida, sinDibujo, planear, ajustarA, retejer, conHilos, periodo, urdimbreEncima, LIMITES, crearDiseno, colorEn, pintar, linea, numeroFila, numeroPunto, celdaDesdePosicion, crearHistorial, registrar, deshacer, rehacer,
     conColor, conLana, anadirColor, quitarColor, redimensionar, perdidaAlRedimensionar, leerDimension, leerRepeticion, leerMuestra, medidas, proporcionPunto, total, mosaico,
     FORMAS, cuelloValido, vueltaValida, vueltaDe, gajosDe, esRedonda, seRepiteCada, vivos, conCorte, NUNCA, estampar, region, pieza, colorPieza, graficoPieza, tramos, usosPorColor,
     exportar, importar, nombreArchivo, guardar, recuperar, tintaSobre };
@@ -1955,12 +1971,13 @@ globalThis.Hilos = (() => {
     hebra(w * 0.12, h * 0.2, w * 0.86, h * 0.34, h * 0.32);
   }
   // Hilo de telar visto por encima: vertical si es urdimbre, horizontal si es trama.
-  function dibujarHilo(g, w, h, color, vertical) {
-    const deg = vertical ? g.createLinearGradient(w * 0.06, 0, w * 0.94, 0) : g.createLinearGradient(0, h * 0.06, 0, h * 0.94);
+  function dibujarHilo(g, w, h, color, vertical, parte = 0.88) {
+    const m = (1 - parte) / 2;
+    const deg = vertical ? g.createLinearGradient(w * m, 0, w * (1 - m), 0) : g.createLinearGradient(0, h * m, 0, h * (1 - m));
     for (const [p, c] of [[0, mezcla(color, '#000000', 0.34)], [0.3, color], [0.55, mezcla(color, '#ffffff', 0.13)], [1, mezcla(color, '#000000', 0.3)]]) deg.addColorStop(p, c);
     g.fillStyle = deg;
     g.beginPath();
-    if (vertical) g.roundRect(w * 0.06, 0, w * 0.88, h, h * 0.22); else g.roundRect(0, h * 0.06, w, h * 0.88, w * 0.22);
+    if (vertical) g.roundRect(w * m, 0, w * parte, h, Math.min(w * parte, h) * 0.22); else g.roundRect(0, h * m, w, h * parte, Math.min(w, h * parte) * 0.22);
     g.fill();
   }
   // Tapiz: la pasada de ida monta sobre un hilo y la de vuelta sobre el siguiente.
@@ -1972,7 +1989,15 @@ globalThis.Hilos = (() => {
       g.beginPath(); g.roundRect(x, y, w, h / 2, h * 0.2); g.fill();
     }
   }
-  function tejerOtra(c, columnas, filas, w, h, colorDe, tecnica, encima) {
+  function hilosDe(d, x0 = 0, y0 = 0) {
+    if (d.tecnica !== 'tela') return undefined;
+    return { ...M.cobertura(d), debajo: (x, y) => {
+      const X = x0 + x, Y = (y0 + y) % d.filas;
+      return d.paleta[M.urdimbreEncima(d, X, Y) ? d.tela.trama[d.filas - 1 - Y] : d.tela.urdimbre[d.columnas - 1 - X]];
+    } };
+  }
+  function tejerOtra(c, columnas, filas, w, h, colorDe, tecnica, encima, hilos) {
+    const claro = hilos && Math.min(hilos.urdimbre, hilos.trama) < 0.8;   // se ve el hilo de debajo
     const g = lienzo(c, columnas * w, filas * h + h * 0.5), r = c.width / (columnas * w), sellos = new Map(), alto = tecnica === 'crochet' ? 1.2 : 1;
     const sello = (color, v) => {
       const k = color + v;
@@ -1981,7 +2006,7 @@ globalThis.Hilos = (() => {
         s.width = Math.max(1, Math.ceil(w * r)); s.height = Math.max(1, Math.ceil(h * alto * r));
         const sg = s.getContext('2d');
         sg.scale(s.width / w, s.height / (h * alto));
-        if (tecnica === 'crochet') dibujarBajo(sg, w, h, color); else if (tecnica === 'tapiz') dibujarTrama(sg, w, h, color); else dibujarHilo(sg, w, h, color, v);
+        if (tecnica === 'crochet') dibujarBajo(sg, w, h, color); else if (tecnica === 'tapiz') dibujarTrama(sg, w, h, color); else dibujarHilo(sg, w, h, color, v, hilos && (v ? hilos.urdimbre : hilos.trama));
         sellos.set(k, s);
       }
       return sellos.get(k);
@@ -1990,12 +2015,17 @@ globalThis.Hilos = (() => {
     for (const capa of [0, 1]) for (let y = filas - 1; y >= 0; y--) for (let x = 0; x < columnas; x++) {
       const color = colorDe(x, y);
       if (!color) continue;
-      if (capa) g.drawImage(sello(color, encima ? encima(x, y) : false), x * w, y * h + h * 0.25, w, h * alto);
+      if (claro && !capa) {
+        const X = x * w, Y = y * h + h * 0.25;
+        g.fillStyle = '#4a443c'; g.fillRect(X, Y, w + 0.3, h + 0.3);
+        g.drawImage(sello(hilos.debajo(x, y), !encima(x, y)), X, Y, w, h);
+        g.fillStyle = 'rgb(30 26 22 / .3)'; g.fillRect(X, Y, w, h);
+      } else if (capa) g.drawImage(sello(color, encima ? encima(x, y) : false), x * w, y * h + h * 0.25, w, h * alto);
       else { g.fillStyle = fondo(color); g.fillRect(x * w, y * h + h * 0.25, w + 0.3, h + 0.3); }
     }
   }
-  function tejer(c, columnas, filas, w, h, colorDe, tecnica = 'agujas', encima = null) {
-    if (tecnica !== 'agujas') { tejerOtra(c, columnas, filas, w, h, colorDe, tecnica, encima); return; }
+  function tejer(c, columnas, filas, w, h, colorDe, tecnica = 'agujas', encima = null, hilos = undefined) {
+    if (tecnica !== 'agujas') { tejerOtra(c, columnas, filas, w, h, colorDe, tecnica, encima, hilos); return; }
     const g = lienzo(c, columnas * w, filas * h + h * 0.5);
     const r = c.width / (columnas * w);
     const sellos = new Map();
@@ -2167,7 +2197,7 @@ globalThis.Hilos = (() => {
     // Dos alturas de motivo: la segunda ya lleva encima el remate de la fila superior, como en el tejido continuo.
     const h = (alto * k) / dpr / d.filas;
     tejer(copia, d.columnas, d.filas * Math.min(2, vertical), (ancho * k) / dpr / d.columnas, h,
-      (x, y) => d.paleta[M.colorEn(d, x, y % d.filas)], d.tecnica, esTela(d) && ((x, y) => M.urdimbreEncima(d, x, y % d.filas)));
+      (x, y) => d.paleta[M.colorEn(d, x, y % d.filas)], d.tecnica, esTela(d) && ((x, y) => M.urdimbreEncima(d, x, y % d.filas)), hilosDe(d));
 
     const c = $('final'), W = ancho * horizontal, H = alto * vertical + cola;
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
@@ -2200,7 +2230,7 @@ globalThis.Hilos = (() => {
     const cols = Math.min(d.columnas, 26), fs = Math.min(d.filas, 22), todo = cols === d.columnas && fs === d.filas, foco = ultimoToque ?? { x: d.columnas / 2, y: d.filas / 2 };
     const x0 = Math.max(0, Math.min(d.columnas - cols, Math.round(foco.x - cols / 2))), y0 = Math.max(0, Math.min(d.filas - fs, Math.round(foco.y - fs / 2)));
     const w = Math.min(espacio / cols, 26, (440 / (fs + 0.5)) * prop), p = M.pieza(d), justo = p && d.repeticion.vertical === 1 && (p.circular || d.repeticion.horizontal === 1);
-    tejer($('tejido'), cols, fs, w, w / prop, (x, y) => (justo && M.colorPieza(d, p, x0 + x, y0 + y) < 0 ? null : d.paleta[M.colorEn(d, x0 + x, y0 + y)]), d.tecnica, esTela(d) && ((x, y) => M.urdimbreEncima(d, x0 + x, y0 + y)));
+    tejer($('tejido'), cols, fs, w, w / prop, (x, y) => (justo && M.colorPieza(d, p, x0 + x, y0 + y) < 0 ? null : d.paleta[M.colorEn(d, x0 + x, y0 + y)]), d.tecnica, esTela(d) && ((x, y) => M.urdimbreEncima(d, x0 + x, y0 + y)), hilosDe(d, x0, y0));
 
     acotar($('cota-ancho'), $('cota-alto'), todo ? m : {});
     $('medidas').textContent = M.esRedonda(d) && enPalabras(m) ? '' : enPalabras(m) ? `Medida aproximada del gráfico: ${enPalabras(m)}.` : 'Elige el grosor o escribe tu muestra para calcular las medidas.';
@@ -2789,6 +2819,7 @@ globalThis.Hilos = (() => {
     gorro: ['Contorno del gorro', 'Alto', 'Mide la cabeza y resta de 3 a 5 cm: el tejido estira y así se sujeta. El alto es con el borde ya doblado.'],
     canesu: ['Contorno abajo del canesú', 'Profundidad', 'Abajo, el canesú abarca el pecho y los dos brazos. Es la medida de toda la vuelta, no solo la del pecho.'],
   };
+  $('grosor-trama').replaceChildren(new Option('Igual que la urdimbre', ''), ...globalThis.Biblioteca.GROSORES.map(([v, t]) => new Option(t, v)));
   $('grosor').replaceChildren(new Option('Sin elegir', ''), ...globalThis.Biblioteca.GROSORES.map(([v, t]) => new Option(t, v)));
   // Sin dibujo todavía, el gráfico se ajusta solo; con dibujo, se propone y decide la persona.
   function conAjuste(d) {
@@ -2808,10 +2839,13 @@ globalThis.Hilos = (() => {
   }
   function mostrarPreparacion() {
     const d = vivo, { col, fil } = TECNICAS[d.tecnica], e = M.densidad(d), t = M.total(d), propia = d.muestra.puntos && d.muestra.filas;
-    const nombre = globalThis.Biblioteca.GROSORES.find(([v]) => v === d.grosor)?.[1].slice(4);
+    const telar = M.enTelar(d), [gu, gt] = M.grosores(d), dos = telar && gu !== gt, corto = (g) => globalThis.Biblioteca.GROSORES.find(([v]) => v === g)?.[1].slice(4);
+    const nombre = dos ? `Urdimbre ${corto(gu).toLowerCase()}, trama ${corto(gt).toLowerCase()}`.replace(/ \([^)]*\)/g, '') : corto(gu);
+    $('caja-trama').hidden = !telar; $('grosor-trama').value = d.grosorTrama;
+    $('l-grosor-lana').textContent = telar ? 'Grosor de la urdimbre' : 'Grosor';
     const util = M.UTIL[d.tecnica]?.[d.grosor];
     $('grosor').value = d.grosor;
-    $('grosor-nota').textContent = !nombre ? 'Viene en la etiqueta, como un número del 0 al 7 dentro de un ovillo.' : [util && `Para empezar a probar: ${d.tecnica === 'crochet' ? 'ganchillo' : 'agujas'} de ${util} mm.`, !propia && `Sin tu muestra se calcula con unos ${conComa(e.puntos)} ${col[1]} y ${conComa(e.filas)} ${fil[1]} en 10 cm.`, d.tecnica === 'tapiz' && !propia && 'En tapiz depende mucho de la urdimbre: es solo una idea.'].filter(Boolean).join(' ');
+    $('grosor-nota').textContent = !nombre ? 'Viene en la etiqueta, como un número del 0 al 7 dentro de un ovillo.' : [util && `Para empezar a probar: ${d.tecnica === 'crochet' ? 'ganchillo' : 'agujas'} de ${util} mm.`, !propia && `Sin tu muestra se calcula con unos ${conComa(e.puntos)} ${col[1]} y ${conComa(e.filas)} ${fil[1]} en 10 cm.`, dos && d.tecnica === 'tela' && `Con la ${gt > gu ? 'trama' : 'urdimbre'} más gruesa, sus colores se ven más que los de la ${gt > gu ? 'urdimbre' : 'trama'}.`, d.tecnica === 'tapiz' && (gt < gu ? 'La trama es más fina que la urdimbre: puede costarle taparla.' : !propia && 'En tapiz depende mucho de cómo montes la urdimbre: es solo una idea.')].filter(Boolean).join(' ');
     const est = M.densidad({ ...d, muestra: { puntos: null, filas: null } });
     $('g-puntos').placeholder = est ? conComa(est.puntos) : ''; $('g-filas').placeholder = est ? conComa(est.filas) : '';
     $('r-lana').textContent = [nombre, e.puntos && e.filas && `${conComa(e.puntos)} × ${conComa(e.filas)} en 10 cm${propia ? '' : ', estimado'}`].filter(Boolean).join(' · ') || 'Sin elegir';
@@ -2828,10 +2862,11 @@ globalThis.Hilos = (() => {
     const m = [t.ancho && cm(t.ancho), t.alto && cm(M.esRedonda(d) ? (t.alto * (t.filas - M.vueltaDe(d))) / t.filas : t.alto)].filter(Boolean).join(' × ');
     $('r-medidas').textContent = [m, `${t.columnas} × ${t.filas} ${col[1]}`.replace(` ${col[1]}`, '')].filter(Boolean).join(' · ');
   }
-  $('grosor').addEventListener('change', () => {
+  for (const [id, clave] of [['grosor', 'grosor'], ['grosor-trama', 'grosorTrama']]) $(id).addEventListener('change', () => {
     confirmarCambio();
-    const g = $('grosor').value, m = vivo.muestra, otra = vivo.grosor && g && (m.puntos || m.filas);   // esa muestra era de otra lana
-    registrarMedidas({ ...vivo, grosor: g, muestra: otra ? { puntos: null, filas: null } : m });
+    const m = vivo.muestra, antes = M.grosores(vivo), n = { ...vivo, [clave]: $(id).value }, ahora = M.grosores(n);
+    const otra = antes[0] && ahora[0] && String(antes) !== String(ahora) && (m.puntos || m.filas);   // esa muestra era de otra lana
+    registrarMedidas(otra ? { ...n, muestra: { puntos: null, filas: null } } : n);
     $('grosor-aviso').textContent = otra ? 'He quitado la muestra que había, porque era de otra lana. Con «Deshacer» vuelve.' : '';
   });
   for (const [id, clave] of [['obj-ancho', 'ancho'], ['obj-alto', 'alto']]) $(id).addEventListener('change', () => {
@@ -2866,11 +2901,11 @@ globalThis.Hilos = (() => {
     },
     tela: {
       muestra: ['Monta unos 15 cm de urdimbre, con la separación que usarás en la pieza.', 'Teje unos 15 cm con la trama, apretándola igual que harás después.', 'Sácala del telar, lávala y déjala secar.', 'Mide 10 cm en el centro. Cuenta los hilos de urdimbre a lo ancho y las pasadas de trama a lo alto.', 'Escribe los dos números en el paso 2.'],
-      cuenta: ['La separación la marca tu telar: comprueba que tu peine o tus ranuras admiten esos hilos en 10 cm.', 'La urdimbre tiene que ser más larga que la pieza: añade lo que se pierde al atar y los flecos. En telar de peine o de lizos suele perderse alrededor de medio metro.', 'La tela encoge al salir del telar y otra vez al lavarla. Por eso la muestra se mide lavada.', 'Para que los cuadros salgan cuadrados tiene que haber casi los mismos hilos que pasadas en 10 cm.', 'La sarga necesita cuatro lizos, o una varilla para levantar los hilos. Con un peine sencillo solo sale el tafetán.'],
+      cuenta: ['La urdimbre va tensa todo el tiempo: elige un hilo firme, que no se rompa al tirar. La trama puede ser más blanda o más gruesa.', 'Si urdimbre y trama tienen grosores distintos, haz la muestra con las dos.', 'La separación la marca tu telar: comprueba que tu peine o tus ranuras admiten esos hilos en 10 cm.', 'La urdimbre tiene que ser más larga que la pieza: añade lo que se pierde al atar y los flecos. En telar de peine o de lizos suele perderse alrededor de medio metro.', 'La tela encoge al salir del telar y otra vez al lavarla. Por eso la muestra se mide lavada.', 'Para que los cuadros salgan cuadrados tiene que haber casi los mismos hilos que pasadas en 10 cm.', 'La sarga necesita cuatro lizos, o una varilla para levantar los hilos. Con un peine sencillo solo sale el tafetán.'],
     },
     tapiz: {
       muestra: ['Monta unos 15 cm de urdimbre, con la separación de la pieza.', 'Teje unos 10 cm, bajando bien la trama hasta que tape la urdimbre.', 'Mide 10 cm. Cuenta los hilos de urdimbre a lo ancho.', 'A lo alto, cuenta las pasadas y divide entre dos: cada fila del gráfico es una de ida y otra de vuelta.', 'Escribe los dos números en el paso 2.'],
-      cuenta: ['Si se ve la urdimbre, separa más sus hilos o usa una trama más gruesa.', 'Deja la trama floja, en arco, antes de bajarla. Si la tensas, los bordes se meten hacia dentro.', 'Donde dos colores se juntan en vertical queda una ranura: enlázalos entre sí o cósela después.', 'Cada zona de color lleva su propio hilo, y ese color solo teje en su zona.', 'La trama gasta mucha más lana que la urdimbre.'],
+      cuenta: ['Para la urdimbre va bien un hilo firme y más fino que la trama: no se verá, y aguanta la tensión.', 'Si se ve la urdimbre, separa más sus hilos o usa una trama más gruesa.', 'Deja la trama floja, en arco, antes de bajarla. Si la tensas, los bordes se meten hacia dentro.', 'Donde dos colores se juntan en vertical queda una ranura: enlázalos entre sí o cósela después.', 'Cada zona de color lleva su propio hilo, y ese color solo teje en su zona.', 'La trama gasta mucha más lana que la urdimbre.'],
     },
   };
   const listaE = (tipo, textos) => { const l = crearE(tipo); l.append(...textos.map((t) => crearE('li', '', t))); return l; };
@@ -2879,7 +2914,7 @@ globalThis.Hilos = (() => {
     const dibujar = { agujas: 'Elige un color y una herramienta y toca el gráfico, o usa «Colocar un motivo». La vista de al lado cambia al momento.', tela: 'Da color a los hilos: la tira de arriba es la urdimbre y la de la izquierda, la trama. «Elegir rayas o cuadros» te da un punto de partida.' };
     $('ayuda-pasos').replaceChildren(...[
       ['Elige la pieza', 'En «Empezar una pieza» eliges con qué tejes y qué quieres hacer. Lo que tenías abierto se guarda en «Mis diseños».'],
-      ['Lana y muestra', 'Elige el grosor de la lana. Con eso ya hay un cálculo aproximado. Cuando tengas tu muestra, escríbela: es lo que hace que la pieza mida lo que quieres.'],
+      ['Lana y muestra', `${t === 'tela' || t === 'tapiz' ? 'Elige el grosor de la urdimbre y, si es otro, el de la trama.' : 'Elige el grosor de la lana.'} Con eso ya hay un cálculo aproximado. Cuando tengas tu muestra, escríbela: es lo que hace que la pieza mida lo que quieres.`],
       ['Medidas', 'Escribe los centímetros que buscas. Mientras no hayas dibujado, el gráfico se ajusta solo. Si ya hay dibujo, te propone el cambio y decides tú.'],
       ['Dibuja', dibujar[t] ?? dibujar.agujas],
       ['Revisa e imprime', 'Mira la pieza completa y sus medidas. Después, «Imprimir patrón» saca el gráfico, los colores y las instrucciones.'],
@@ -3016,7 +3051,8 @@ globalThis.Hilos = (() => {
     }
     const n = a.celdas.reduce((s, c, i) => s + (c !== b.celdas[i]), 0);
     if (n) return b.celdas.every((c) => c === 0) ? 'Gráfico vaciado' : `${n} ${n === 1 ? 'punto pintado' : 'puntos pintados'}`;
-    if (a.grosor !== b.grosor) return 'Grosor de la lana';
+    if (a.grosor !== b.grosor) return M.enTelar(b) ? 'Grosor de la urdimbre' : 'Grosor de la lana';
+    if (a.grosorTrama !== b.grosorTrama) return 'Grosor de la trama';
     if (a.muestra.puntos !== b.muestra.puntos || a.muestra.filas !== b.muestra.filas) return 'Muestra';
     if (JSON.stringify(a.objetivo) !== JSON.stringify(b.objetivo)) return 'Medidas';
     return a.nombre !== b.nombre ? 'Nombre' : 'Ajustes';
@@ -3704,8 +3740,9 @@ globalThis.Hilos = (() => {
     if (pz) datos.unshift(`${NOMBRE_FORMA[d.forma]}${pz.circular ? `, ${pz.gajos} ${pz.gajos === 1 ? 'gajo' : 'gajos'}` : ''}.`);
     if (pz && medidasForma(d, pz, t)) datos.push(`Medida aproximada: ${medidasForma(d, pz, t)}.`);
     else if (enPalabras(t)) datos.push(`Pieza completa: ${enPalabras(t)}, aproximadamente.`);
-    if (d.grosor) datos.push(`Lana de grosor ${globalThis.Biblioteca.nombreDe('grosor', d.grosor)}.`);
-    if (d.grosor && !(d.muestra.puntos && d.muestra.filas)) datos.push('Medidas estimadas por el grosor, sin muestra completa: teje una antes de empezar.');
+    const [gu, gt] = M.grosores(d), lana = (g) => globalThis.Biblioteca.nombreDe('grosor', g);
+    if (gu) datos.push(gu === gt ? `Lana de grosor ${lana(gu)}.` : `Urdimbre de grosor ${lana(gu)}. Trama de grosor ${lana(gt)}.`);
+    if (gu && !(d.muestra.puntos && d.muestra.filas)) datos.push('Medidas estimadas por el grosor, sin muestra completa: teje una antes de empezar.');
     if (d.muestra.puntos || d.muestra.filas) {
       const n = (v) => v.toLocaleString('es');
       datos.push(`Muestra en 10 × 10 cm: ${[d.muestra.puntos && `${n(d.muestra.puntos)} ${col[1]}`, d.muestra.filas && `${n(d.muestra.filas)} ${fil[1]}`].filter(Boolean).join(' × ')}.`);
