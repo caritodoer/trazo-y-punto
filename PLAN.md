@@ -44,6 +44,21 @@
 - Telar de tapiz: la trama cubre la urdimbre y se dibuja libremente.
 - Pendiente: que alguien que use telar revise las instrucciones; bastidor triangular en el editor; figuras levantando hilos a mano; otros puntos de crochet.
 
+## Hecho: novena entrega, orden de los pasos y ayuda
+- Orden: pieza, lana y muestra, medidas, dibujo, notas e impresión.
+- Los puntos salen de los centímetros buscados y de la muestra. Sin muestra se estiman por el grosor de la lana (0 a 7), y se avisa de que es una estimación.
+- Sin dibujo, el gráfico se ajusta solo; con dibujo, se propone el cambio.
+- Ayuda siempre a mano, distinta para agujas, crochet, telar y tapiz.
+- Pendiente: que alguien con experiencia revise los consejos de cada técnica y las cifras de telar y tapiz, que son las menos seguras.
+
+## Más adelante: aprender desde cero
+Una sección para principiantes, aparte del editor y enlazada desde la ayuda:
+- Dos agujas: montar, derecho, revés, aumentar, menguar, cerrar.
+- Crochet: cadeneta, punto bajo, girar, trabajar en redondo.
+- Telar: montar la urdimbre, pasar la trama, cambiar de color, rematar.
+- Contar puntos y filas, leer un gráfico y leer la etiqueta de un ovillo.
+- Cada lección, con dibujos paso a paso y una pieza pequeña que se abre en el editor.
+
 ## Siguiente
 1. **Texturas** a dos agujas y, con la misma base, crochet en cuadrícula. Cada celda guardará color y punto.
 2. **Suéter en el editor**: colocar el motivo pieza a pieza e imprimir cada una.

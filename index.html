@@ -195,7 +195,6 @@ dialog .grupo.final, #dialogo .grupo { justify-content: flex-end; }
 .guia strong { font-weight: 500; }
 .guia strong::before { content: counter(paso) ". "; }
 .guia li span { color: var(--tinta-suave); font-size: .9375rem; }
-.guia .boton { padding-left: 0; }
 main > .guia, main > .inicio, main > .mando { margin-bottom: 0; }
 .inicio { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: center; justify-content: space-between; }
 .inicio #nombre { flex: 1 1 14rem; max-width: 26rem; font-size: 1.125rem; }
@@ -258,6 +257,31 @@ dialog.ancho { width: min(56rem, calc(100vw - 1.5rem)); }
 @media (max-width: 860px) { .vistas { order: -1; } }
 @media (max-width: 480px) { .utiles { grid-template-columns: repeat(4, 1fr); } .inicio .boton { padding-inline: 1rem; } #estado-guardado { font-size: .875rem; } }
 
+/* Pasos */
+.titulo-paso { margin: 0 0 -1rem; }
+.mesa { margin-top: 0; }
+.ficha, .notas { margin-top: 0; }
+.notas { max-width: 44rem; }
+.banda > summary { gap: 1rem; }
+.banda > summary h2, .banda > summary h3 { margin: 0; }
+.resumen { margin-left: auto; text-align: right; color: var(--tinta-suave); font-size: .9375rem; }
+.ficha h3 { margin: 1.75rem 0 .5rem; font-size: 1rem; font-weight: 500; }
+.ficha .nota { margin-top: .5rem; }
+.objetivo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end; margin-top: .75rem; }
+#grosor-aviso:empty { display: none; }
+#plan { margin: 1rem 0 .75rem; }
+.guia > p { margin: 0 0 .75rem; max-width: 60ch; }
+#paso-lana, #paso-medidas { scroll-margin-top: var(--alto-mando, 3.6rem); }
+@media (max-width: 640px) { .faja > .grupo { flex-wrap: nowrap; margin-left: auto; } .faja > .grupo .boton { padding-inline: .85rem; } }
+#d-ayuda .par { flex-wrap: wrap; gap: 0 1.25rem; margin-bottom: 1rem; }
+#d-ayuda .banda[open] { padding-bottom: 1.5rem; }
+#d-ayuda h3 { font-size: 1.0625rem; font-weight: 500; }
+#d-ayuda :is(p, li) { max-width: 65ch; }
+#d-ayuda p { margin: .5rem 0; }
+#d-ayuda :is(ol, ul) { margin: .5rem 0; padding-left: 1.4rem; display: grid; gap: .6rem; }
+.pasos-ayuda strong { display: block; font-weight: 500; }
+.pasos-ayuda span { color: var(--tinta-suave); }
+
 /* Técnica y telar */
 .tejido { display: flex; align-items: center; gap: .6rem; color: var(--tinta-suave); }
 .tejido .campo { width: auto; color: var(--tinta); }
@@ -289,15 +313,13 @@ div.panel-tela { margin: .25rem 0 1.5rem; }
 .hoja > .arriba span { position: sticky; left: 0; width: max-content; max-width: 16rem; }
 [data-tecnica=tela] .hoja > .lado { display: flex; gap: 2px; }
 .lado span { writing-mode: vertical-rl; rotate: 180deg; text-align: right; }
-[data-tecnica=tela] :is(.con-motivo, #nota-rep, #caja-entera, .medir > span, label[for^=rep-], #caja-forma, #forma-nota) { display: none; }
-[data-tecnica=tela] .medir { grid-template-columns: 1fr 1fr; }
+[data-tecnica=tela] :is(.con-motivo, #caja-entera, #caja-forma, #forma-nota) { display: none; }
 [data-tecnica=tela] #herramientas label:not(:has([value=columna], [value=fila], [value=cuentagotas], [value=mover])) { display: none; }
 [data-tecnica=tapiz] :is(#caja-forma, #forma-nota) { display: none; }
 
 /* Formas */
 #forma-nota:not(:empty) { margin: .5rem 0 1rem; }
 .ajuste { margin-top: 1rem; }
-#caja-contorno .boton { margin-top: .75rem; }
 #ajuste:not(:empty), #error-forma:not(:empty) { margin-top: .75rem; }
 #tramos { margin: .5rem 0; padding: 0; list-style: none; max-height: 20rem; overflow: auto; font-variant-numeric: tabular-nums; }
 
@@ -412,20 +434,23 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
       <label><input type="radio" name="seccion" value="hilos" autocomplete="off"><span>Mis hilos</span></label>
     </div>
   </fieldset>
-  <button class="boton" id="imprimir" type="button" aria-haspopup="dialog">Imprimir patrón</button>
+  <div class="grupo">
+    <button class="boton discreto" id="ayuda" type="button" data-ayuda="" aria-haspopup="dialog">Ayuda</button>
+    <button class="boton" id="imprimir" type="button" aria-haspopup="dialog">Imprimir patrón</button>
+  </div>
 </header>
 <div id="vista-dibujar">
 <h1>Dibuja despacio lo que vas a tejer.</h1>
 
 <main>
   <section class="guia" id="guia" aria-label="Cómo empezar" hidden>
-    <ol>
-      <li><strong>Elige qué vas a tejer</strong><span>Con «Empezar una pieza» eliges agujas, crochet o telar, y qué hacer: un gorro, un chal, una tela…</span></li>
-      <li><strong>Dibuja</strong><span>Elige un color y una herramienta, y toca el gráfico. O coloca un motivo ya hecho. En telar, das color a los hilos. El tejido se ve al momento.</span></li>
-      <li><strong>No te preocupes por guardar</strong><span>Se guarda solo, en «Mis diseños». Si algo sale mal, «Deshacer» va paso a paso e «Historial» te deja volver a cualquier momento.</span></li>
-    </ol>
-    <button class="boton discreto" id="guia-fin" type="button">Entendido</button>
+    <p>Primero la pieza, la lana y las medidas; con eso salen los puntos. Después dibujas. Todo se guarda solo.</p>
+    <div class="grupo">
+      <button class="boton" type="button" data-ayuda="pasos" aria-haspopup="dialog">Ver el paso a paso</button>
+      <button class="boton discreto" id="guia-fin" type="button">Entendido</button>
+    </div>
   </section>
+  <h2 class="titulo-paso">1. Pieza</h2>
   <div class="inicio">
     <input class="campo" id="nombre" type="text" autocomplete="off" placeholder="Ponle nombre a tu diseño" aria-label="Nombre del diseño">
     <label class="tejido" for="tecnica">Se teje con <select class="campo" id="tecnica"><option value="agujas">Dos agujas</option><option value="crochet">Crochet</option><option value="tela">Telar: rayas y cuadros</option><option value="tapiz">Telar: tapiz</option></select></label>
@@ -443,6 +468,90 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     </div>
     <p id="estado-guardado"></p>
   </div>
+  <div class="ficha" id="ficha" role="region" aria-label="Lana, muestra y medidas" tabindex="-1">
+    <details class="banda" id="paso-lana" open>
+      <summary><h2>2. Lana y muestra</h2><span class="resumen" id="r-lana"></span></summary>
+      <label class="linea" for="grosor">Grosor <select class="campo" id="grosor"></select></label>
+      <p class="nota" id="grosor-nota"></p>
+      <p id="grosor-aviso" role="status"></p>
+      <h3>Tu muestra</h3>
+      <p class="nota">Teje un cuadrado con tu lana y cuenta cuántos entran en 10 cm. Es lo que hace fiable el cálculo; si aún no la tienes, déjalo vacío.</p>
+      <div class="tension">
+        <label for="g-puntos"><input class="campo" id="g-puntos" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> <span id="l-g-puntos">puntos</span></label>
+        <label for="g-filas"><input class="campo" id="g-filas" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> <span id="l-g-filas">filas</span></label>
+      </div>
+      <p class="error" id="error-muestra" role="alert"></p>
+      <p id="medidas"></p>
+      <button class="boton discreto" type="button" data-ayuda="muestra" aria-haspopup="dialog">Cómo hacer la muestra</button>
+      <details>
+        <summary>Cómo se calcula</summary>
+        <p class="nota">Ancho = puntos del gráfico ÷ puntos de la muestra × 10. El alto se calcula igual, con las filas. Es una estimación del motivo plano: no cuenta orillos ni bordes, y cambia con el lavado, las agujas y la tensión. El punto con varios colores suele quedar más apretado que el liso, así que teje la muestra con la misma técnica.</p>
+      </details>
+      <h3>Colores</h3>
+      <p class="nota" id="cuenta-lanas"></p>
+      <ul id="lanas"></ul>
+      <div class="grupo">
+        <button class="boton" id="anadir-lana" type="button">Añadir lana</button>
+        <button class="boton principal" id="abrir-biblioteca" type="button" aria-haspopup="dialog">Biblioteca de lanas</button>
+      </div>
+      <p class="nota">En la biblioteca apuntas tus lanas, con foto si quieres, y pasas su color a este motivo.</p>
+    </details>
+    <details class="banda" id="paso-medidas" open>
+      <summary><h2>3. Medidas</h2><span class="resumen" id="r-medidas"></span></summary>
+      <label class="linea" id="caja-forma" for="forma">Forma <select class="campo" id="forma"></select></label>
+      <p class="nota" id="forma-nota"></p>
+      <div class="objetivo">
+        <label class="apilado" for="obj-ancho"><span id="l-obj-ancho">Ancho (cm)</span> <input class="campo" id="obj-ancho" inputmode="decimal" autocomplete="off" aria-describedby="error-objetivo plan"></label>
+        <label class="apilado" for="obj-alto"><span id="l-obj-alto">Alto (cm)</span> <input class="campo" id="obj-alto" inputmode="decimal" autocomplete="off" aria-describedby="error-objetivo plan"></label>
+      </div>
+      <p class="nota" id="obj-nota"></p>
+      <p class="error" id="error-objetivo" role="alert"></p>
+      <p id="plan"></p>
+      <button class="boton principal" id="ajustar" type="button" hidden>Ajustar el gráfico</button>
+      <h3>Tamaño del gráfico</h3>
+      <form id="form-dims" novalidate>
+        <div class="medir">
+          <label for="columnas"><span id="l-columnas">Puntos</span> <input class="campo" id="columnas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
+          <span aria-hidden="true">×</span>
+          <label for="rep-horizontal">Repeticiones a lo ancho <input class="campo" id="rep-horizontal" type="number" min="1" max="40" step="1" inputmode="numeric" autocomplete="off" aria-describedby="nota-rep error-rep"></label>
+          <label for="filas"><span id="l-filas">Filas</span> <input class="campo" id="filas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
+          <span aria-hidden="true">×</span>
+          <label for="rep-vertical">Repeticiones a lo alto <input class="campo" id="rep-vertical" type="number" min="1" max="40" step="1" inputmode="numeric" autocomplete="off" aria-describedby="nota-rep error-rep"></label>
+        </div>
+        <p class="error" id="error-dims" role="alert"></p>
+        <p class="error" id="error-rep" role="alert"></p>
+        <button class="boton" type="submit">Aplicar tamaño</button>
+        <p class="nota" id="nota-dims">De 2 a 200 de cada uno, al pulsar «Aplicar tamaño». Se añade o recorta por arriba y por la izquierda.</p>
+        <p class="nota" id="nota-rep">Repeticiones: de 1 a 40, contando el motivo original. Se aplican al momento.</p>
+      </form>
+      <label class="linea ajuste" for="cuello" id="caja-cuello" hidden>Puntos del cuello, en % de la base <input class="campo" id="cuello" type="number" min="20" max="90" step="1" inputmode="numeric" autocomplete="off"></label>
+      <p class="error" id="error-forma" role="alert"></p>
+      <label class="linea ajuste" for="vuelta" id="caja-vuelta" hidden>Borde doblado (vueltas) <input class="campo" id="vuelta" type="number" min="0" max="40" step="1" inputmode="numeric" autocomplete="off"></label>
+      <details class="panel-tela" open>
+        <summary>Cómo montarlo</summary>
+        <ul id="montaje"></ul>
+      </details>
+      <div class="ajuste" id="caja-entera">
+        <button class="boton" id="pieza-entera" type="button">Convertir en pieza entera</button>
+        <p class="nota">Une todas las repeticiones en un solo gráfico, para dibujar cada parte de forma distinta.</p>
+      </div>
+      <div class="ajuste" id="caja-menguas" hidden>
+        <h3>Menguados</h3>
+        <label class="linea" for="cada">Un gajo cada <select class="campo" id="cada"></select></label>
+        <p class="nota" id="m-nota" role="status"></p>
+        <div class="grupo">
+          <button class="boton" id="m-elegir" type="button">Elegir dónde menguar</button>
+          <button class="boton" id="m-gajo" type="button">Dibujar un solo gajo</button>
+          <button class="boton discreto" id="m-auto" type="button">Volver al reparto automático</button>
+        </div>
+      </div>
+      <details id="caja-tramos" hidden>
+        <summary>Cómo dar la forma</summary>
+        <ul id="tramos"></ul>
+      </details>
+    </details>
+  </div>
+  <h2 class="titulo-paso">4. Dibujo</h2>
   <div class="mesa">
   <div class="trabajo">
     <p id="aviso" role="status"></p>
@@ -479,7 +588,7 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
       <p class="nota" id="util-ayuda"></p>
       <div class="grupo">
         <label class="casilla" id="caja-espejo"><input type="checkbox" id="espejo"> Espejo: pinta también al otro lado</label>
-        <label class="tamano" id="caja-pincel" for="pincel">Grosor <select class="campo" id="pincel"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label class="tamano" id="caja-pincel" for="pincel">Pincel <select class="campo" id="pincel"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
       </div>
     </fieldset>
     <div class="grupo" id="acciones-sel" hidden>
@@ -542,7 +651,6 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <details>
       <summary>Cómo se usa</summary>
       <p class="nota">Cada celda es un punto. La fila 1 está abajo y el punto 1 a la derecha. En pantalla táctil, pinta con un dedo y usa dos para ampliar o desplazar el gráfico.</p>
-      <p><button class="boton discreto" id="ver-guia" type="button">Ver los primeros pasos</button></p>
       <p class="nota">En «Telar: rayas y cuadros» no se pinta celda a celda: das color a los hilos en la tira de arriba (urdimbre) y en la de la izquierda (trama). En los demás tejidos, sí.</p>
       <p class="nota">«Fila» y «Columna» pintan la línea entera. Con «Seleccionar» eliges una zona para copiarla, repetirla o guardarla como motivo. «Espejo» pinta a la vez en el lado contrario. Los gorros y canesús se giran arrastrándolos.</p>
       <p class="nota" id="teclas">Con teclado y el gráfico enfocado: flechas para moverte, Espacio o Intro para pintar, Mayúsculas y flechas para pintar mientras avanzas, números del 1 al 8 para elegir color, Inicio y Fin para ir a los extremos de la fila. Control Z deshace y Control Mayúsculas Z rehace.</p>
@@ -586,13 +694,15 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 
   </div><!-- /mesa -->
 
-  <div class="ficha" id="ficha" role="region" aria-label="Ficha del proyecto" tabindex="-1">
+
+  <div class="notas">
     <details class="banda" open>
-      <summary><h2>Diseño</h2></summary>
+      <summary><h2>5. Notas, copias e impresión</h2></summary>
       <div class="lineas">
         <label class="apilado" for="descripcion">Descripción <textarea class="campo" id="descripcion" rows="3" placeholder="Para quién es, agujas, ideas…"></textarea></label>
       </div>
       <div class="grupo acciones">
+        <button class="boton principal" id="imprimir-2" type="button" aria-haspopup="dialog">Imprimir patrón</button>
         <button class="boton" id="importar" type="button">Abrir una copia</button>
         <button class="boton" id="exportar" type="button">Descargar una copia</button>
         <input type="file" id="archivo" accept=".json,application/json" hidden>
@@ -602,83 +712,6 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
         <summary>Dónde se guarda</summary>
         <p class="nota">Cada diseño se guarda solo en «Mis diseños», en este navegador y en este dispositivo, junto con sus últimos 25 pasos. No se envía a ningún sitio. Si borras los datos del navegador o usas una ventana privada, se pierde: «Descargar una copia» guarda el diseño en un archivo, que se recupera con «Abrir una copia».</p>
       </details>
-    </details>
-
-    <details class="banda" open>
-      <summary><h2>Cuadrícula</h2></summary>
-      <label class="linea" id="caja-forma" for="forma">Forma <select class="campo" id="forma"></select></label>
-      <p class="nota" id="forma-nota"></p>
-      <form id="form-dims" novalidate>
-        <div class="medir">
-          <label for="columnas"><span id="l-columnas">Puntos</span> <input class="campo" id="columnas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
-          <span aria-hidden="true">×</span>
-          <label for="rep-horizontal">Repeticiones a lo ancho <input class="campo" id="rep-horizontal" type="number" min="1" max="40" step="1" inputmode="numeric" autocomplete="off" aria-describedby="nota-rep error-rep"></label>
-          <label for="filas"><span id="l-filas">Filas</span> <input class="campo" id="filas" inputmode="numeric" autocomplete="off" aria-describedby="nota-dims error-dims"></label>
-          <span aria-hidden="true">×</span>
-          <label for="rep-vertical">Repeticiones a lo alto <input class="campo" id="rep-vertical" type="number" min="1" max="40" step="1" inputmode="numeric" autocomplete="off" aria-describedby="nota-rep error-rep"></label>
-        </div>
-        <p class="error" id="error-dims" role="alert"></p>
-        <p class="error" id="error-rep" role="alert"></p>
-        <button class="boton" type="submit">Aplicar tamaño</button>
-        <p class="nota" id="nota-dims">De 2 a 200 de cada uno, al pulsar «Aplicar tamaño». Se añade o recorta por arriba y por la izquierda.</p>
-        <p class="nota" id="nota-rep">Repeticiones: de 1 a 40, contando el motivo original. Se aplican al momento.</p>
-      </form>
-      <label class="linea ajuste" for="cuello" id="caja-cuello" hidden>Puntos del cuello, en % de la base <input class="campo" id="cuello" type="number" min="20" max="90" step="1" inputmode="numeric" autocomplete="off"></label>
-      <div class="ajuste" id="caja-contorno" hidden>
-        <label class="linea" for="contorno">Contorno que buscas (cm) <input class="campo" id="contorno" inputmode="decimal" autocomplete="off"></label>
-        <button class="boton" id="ajustar" type="button">Ajustar repeticiones</button>
-        <p class="nota" id="ajuste" role="status"></p>
-      </div>
-      <p class="error" id="error-forma" role="alert"></p>
-      <label class="linea ajuste" for="vuelta" id="caja-vuelta" hidden>Borde doblado (vueltas) <input class="campo" id="vuelta" type="number" min="0" max="40" step="1" inputmode="numeric" autocomplete="off"></label>
-      <details class="panel-tela" open>
-        <summary>Cómo montarlo</summary>
-        <ul id="montaje"></ul>
-      </details>
-      <div class="ajuste" id="caja-entera">
-        <button class="boton" id="pieza-entera" type="button">Convertir en pieza entera</button>
-        <p class="nota">Une todas las repeticiones en un solo gráfico, para dibujar cada parte de forma distinta.</p>
-      </div>
-      <div class="ajuste" id="caja-menguas" hidden>
-        <h3>Menguados</h3>
-        <label class="linea" for="cada">Un gajo cada <select class="campo" id="cada"></select></label>
-        <p class="nota" id="m-nota" role="status"></p>
-        <div class="grupo">
-          <button class="boton" id="m-elegir" type="button">Elegir dónde menguar</button>
-          <button class="boton" id="m-gajo" type="button">Dibujar un solo gajo</button>
-          <button class="boton discreto" id="m-auto" type="button">Volver al reparto automático</button>
-        </div>
-      </div>
-      <details id="caja-tramos" hidden>
-        <summary>Cómo dar la forma</summary>
-        <ul id="tramos"></ul>
-      </details>
-    </details>
-
-    <details class="banda" open>
-      <summary><h2>Muestra</h2></summary>
-      <p class="nota">Opcional. Teje una muestra y cuenta cuántos entran en 10 cm, a lo ancho y a lo alto. Así se calculan las medidas.</p>
-      <div class="tension">
-        <label for="g-puntos"><input class="campo" id="g-puntos" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> <span id="l-g-puntos">puntos</span></label>
-        <label for="g-filas"><input class="campo" id="g-filas" inputmode="decimal" autocomplete="off" aria-describedby="error-muestra"> <span id="l-g-filas">filas</span></label>
-      </div>
-      <p class="error" id="error-muestra" role="alert"></p>
-      <p id="medidas"></p>
-      <details>
-        <summary>Cómo se calcula</summary>
-        <p class="nota">Ancho = puntos del gráfico ÷ puntos de la muestra × 10. El alto se calcula igual, con las filas. Es una estimación del motivo plano: no cuenta orillos ni bordes, y cambia con el lavado, las agujas y la tensión. El punto con varios colores suele quedar más apretado que el liso, así que teje la muestra con la misma técnica.</p>
-      </details>
-    </details>
-
-    <details class="banda" open>
-      <summary><h2>Lanas</h2></summary>
-      <p class="nota" id="cuenta-lanas"></p>
-      <ul id="lanas"></ul>
-      <div class="grupo">
-        <button class="boton" id="anadir-lana" type="button">Añadir lana</button>
-        <button class="boton principal" id="abrir-biblioteca" type="button" aria-haspopup="dialog">Biblioteca de lanas</button>
-      </div>
-      <p class="nota">En la biblioteca apuntas tus lanas, con foto si quieres, y pasas su color a este motivo.</p>
     </details>
   </div>
 </main>
@@ -815,7 +848,7 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <h2 id="t-piezas">Empezar una pieza</h2>
     <button class="boton discreto" id="cerrar-piezas" type="button">Cerrar</button>
   </div>
-  <p class="nota">Abre un gráfico limpio con tus colores. El que tienes ahora queda en «Mis diseños». Las medidas se cambian después en Cuadrícula.</p>
+  <p class="nota">Abre un gráfico limpio con tus colores. El que tienes ahora queda en «Mis diseños». Después eliges la lana y las medidas, y los puntos se calculan.</p>
   <fieldset>
     <legend>¿Con qué vas a tejer?</legend>
     <div class="par">
@@ -828,9 +861,9 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
   <ul id="piezas"></ul>
 </dialog>
 
-<dialog id="d-disenos" class="ancho" aria-labelledby="t-disenos">
+<dialog id="d-disenos" class="ancho" aria-labelledby="t-mis-disenos">
   <div class="cabecera">
-    <h2 id="t-disenos">Mis diseños</h2>
+    <h2 id="t-mis-disenos">Mis diseños</h2>
     <button class="boton discreto" id="cerrar-disenos" type="button">Cerrar</button>
   </div>
   <p class="nota">Se guardan solos en este navegador. Toca uno para seguir con él.</p>
@@ -845,6 +878,36 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
   </div>
   <p class="nota">Lo último, primero. Toca un paso para volver a él. Los posteriores siguen aquí hasta que cambies algo.</p>
   <ul class="tarjetas" id="pasos"></ul>
+</dialog>
+
+<dialog id="d-ayuda" class="ancho" aria-labelledby="t-ayuda">
+  <div class="cabecera">
+    <h2 id="t-ayuda">Cómo se usa</h2>
+    <button class="boton discreto" id="cerrar-ayuda" type="button">Cerrar</button>
+  </div>
+  <fieldset>
+    <legend class="solo-lector">Tejido</legend>
+    <div class="par">
+      <label><input type="radio" name="ayuda-con" value="agujas" autocomplete="off" checked><span>Dos agujas</span></label>
+      <label><input type="radio" name="ayuda-con" value="crochet" autocomplete="off"><span>Crochet</span></label>
+      <label><input type="radio" name="ayuda-con" value="tela" autocomplete="off"><span>Telar: rayas y cuadros</span></label>
+      <label><input type="radio" name="ayuda-con" value="tapiz" autocomplete="off"><span>Telar: tapiz</span></label>
+    </div>
+  </fieldset>
+  <details class="banda" id="a-pasos"><summary><h3>Paso a paso</h3></summary><ol class="pasos-ayuda" id="ayuda-pasos"></ol></details>
+  <details class="banda" id="a-muestra"><summary><h3>Cómo hacer la muestra</h3></summary><div id="ayuda-muestra"></div></details>
+  <details class="banda" id="a-cuenta"><summary><h3>Qué tener en cuenta</h3></summary>
+    <div id="ayuda-cuenta"></div>
+    <p class="nota">Las medidas son una estimación. Mide la pieza cuando lleves unos centímetros y corrige si hace falta.</p>
+  </details>
+  <details class="banda" id="a-hilos"><summary><h3>Tengo hilos y no sé qué hacer</h3></summary>
+    <p>En «Mis hilos», arriba, escribes los gramos y los metros de cada ovillo y con qué tejes. Te propone piezas que puedes hacer, con cuánto gasta cada color y cuánto sobra.</p>
+    <p>También sirve para saber si te alcanza la lana. Cuenta siempre con un margen: comprar de menos es peor que tener un ovillo de más, porque el mismo color puede variar entre baños de tinte.</p>
+  </details>
+  <details class="banda" id="a-deshacer"><summary><h3>Guardar, deshacer y recuperar</h3></summary>
+    <p>Todo se guarda solo en «Mis diseños», en este navegador. «Deshacer» va paso a paso e «Historial» te deja volver a cualquier momento.</p>
+    <p>Para pasarlo a otro dispositivo o tener una copia segura, usa «Descargar una copia», en el paso 5.</p>
+  </details>
 </dialog>
 
 <dialog id="d-secuencias" class="ancho" aria-labelledby="t-secuencias">
@@ -922,9 +985,9 @@ globalThis.Motivo = (() => {
   const repeticionValida = (n) => Number.isInteger(n) && n >= 1 && n <= LIMITES.maxRepeticion;
 
   // «lanas» guarda el nombre de la lana de cada color de la paleta, en el mismo orden.
-  function crearDiseno({ columnas, filas, paleta, nombre = '', descripcion = '', lanas = [], repeticion = REPETICION, forma = 'rectangulo', cuello = 45, gajos = 1, vuelta = 0, cortes = null, tecnica = 'agujas', tela = null }) {
+  function crearDiseno({ columnas, filas, paleta, nombre = '', descripcion = '', lanas = [], repeticion = REPETICION, forma = 'rectangulo', cuello = 45, gajos = 1, vuelta = 0, cortes = null, tecnica = 'agujas', tela = null, grosor = '', objetivo = null }) {
     if (!dimensionValida(columnas) || !dimensionValida(filas)) throw new RangeError('Dimensiones no válidas');
-    const d = { nombre, descripcion, columnas, filas, paleta: [...paleta], lanas: paleta.map((_, i) => lanas[i] ?? ''), celdas: Array(columnas * filas).fill(0), muestra: { puntos: null, filas: null }, repeticion: { ...repeticion }, forma, cuello, gajos, vuelta, cortes, tecnica };
+    const d = { nombre, descripcion, columnas, filas, paleta: [...paleta], lanas: paleta.map((_, i) => lanas[i] ?? ''), celdas: Array(columnas * filas).fill(0), muestra: { puntos: null, filas: null }, repeticion: { ...repeticion }, forma, cuello, gajos, vuelta, cortes, tecnica, grosor, objetivo };
     return tecnica === 'tela' ? retejer({ ...d, tela: { ligamento: tela?.ligamento ?? 'tafetan', urdimbre: hilosHasta(tela?.urdimbre ?? [0], columnas), trama: hilosHasta(tela?.trama ?? [1], filas) } }) : d;
   }
   const colorEn = (d, x, y) => d.celdas[y * d.columnas + x];
@@ -1050,9 +1113,73 @@ globalThis.Motivo = (() => {
     const n = /^\d+([.,]\d+)?$/.test(t) ? Number(t.replace(',', '.')) : NaN;
     return n > 0 && n <= LIMITES.maxMuestra ? { valido: true, valor: n } : { valido: false, valor: null };
   }
+  /* ---------- De la lana a los puntos ---------- */
+  // Puntos (o hilos) en 10 cm según el grosor, del 0 al 7: valores medios habituales. Sirven solo hasta que haya muestra propia.
+  const HABITUAL = { agujas: [36, 30, 25, 22, 18, 14, 9, 6], crochet: [32, 26, 18, 15, 13, 10, 8, 6], tela: [64, 44, 40, 34, 30, 20, 14, 8], tapiz: [60, 44, 36, 30, 24, 16, 12, 8] };
+  const UTIL = {
+    agujas: ['1,5 a 2,25', '2,25 a 3,25', '3,25 a 3,75', '3,75 a 4,5', '4,5 a 5,5', '5,5 a 8', '8 a 12,75', '12,75 o más'],
+    crochet: ['1,5 a 2,25', '2,25 a 3,5', '3,5 a 4,5', '4,5 a 5,5', '5,5 a 6,5', '6,5 a 9', '9 a 15', '15 o más'],
+  };
+  const medidaValida = (n) => Number.isFinite(n) && n >= 1 && n <= 1000;
+  // Lo que se usa para calcular: la muestra propia y, donde falte, lo habitual para ese grosor.
+  function densidad(d) {
+    const m = d.muestra, p = HABITUAL[d.tecnica][d.grosor], puntos = m.puntos ?? p ?? null;
+    return { puntos, filas: m.filas ?? (p ? Math.round(puntos * { agujas: 1.38, crochet: 1.1, tela: 1, tapiz: 1.3 }[d.tecnica]) : null) };
+  }
+  // Sin dibujo: cada fila es de un solo color. En telar los hilos siguen su secuencia, así que siempre se puede cambiar de tamaño.
+  const sinDibujo = (d) => d.tecnica === 'tela' || d.celdas.every((c, i) => c === d.celdas[i - (i % d.columnas)]);
+  // Tamaño de gráfico para los centímetros buscados. Nulo si falta la medida o la densidad.
+  function planear(d) {
+    const o = d.objetivo, e = densidad(d);
+    if (!o || !((o.ancho && e.puntos) || (o.alto && e.filas))) return null;
+    const { max, min, maxRepeticion } = LIMITES, { horizontal: h0, vertical: v0 } = d.repeticion, libre = sinDibujo(d), redonda = esRedonda(d);
+    const C = o.ancho && e.puntos ? Math.round((o.ancho * e.puntos) / 10) : d.columnas * h0, alto = o.alto && e.filas ? Math.round((o.alto * e.filas) / 10) : 0;
+    let borde = vueltaDe(d);
+    if (alto && d.forma === 'gorro') for (borde = d.vuelta; borde > Math.floor((alto + borde) * 0.25);) borde--;   // el borde que admite ese alto
+    const filasDe = (b) => (alto ? alto + b : d.filas * v0);
+    let columnas = d.columnas, filas = d.filas, horizontal = h0, vertical = v0;
+    const F = filasDe(libre && d.forma === 'gorro' ? bordePara(d, alto) : borde);
+    if (!libre && h0 * v0 > 1) { horizontal = Math.max(1, Math.round(C / columnas)); vertical = Math.max(1, Math.round(F / filas)); }   // el motivo no se toca: cambia cuántas veces se repite
+    else {
+      const gajos = redonda ? gajosDe(d) * h0 : 1;
+      horizontal = vertical = 1;
+      if (libre) { while (horizontal < maxRepeticion && (C / horizontal > max || gajos % horizontal)) horizontal++; while (vertical < maxRepeticion && F / vertical > max) vertical++; }
+      const paso = redonda ? (libre ? gajos / horizontal : d.columnas / gajosDe(d)) : d.tecnica === 'tela' && horizontal > 1 ? 4 : 1, pasoF = d.tecnica === 'tela' && vertical > 1 ? 4 : 1;
+      const cabe = (n, p) => Math.max(min, p, Math.min(Math.floor(max / p) * p, Math.round(n / p) * p));
+      columnas = cabe(C / horizontal, paso); filas = cabe(F / vertical, pasoF);
+    }
+    const tope = C > max * maxRepeticion || F > max * maxRepeticion || horizontal > maxRepeticion || vertical > maxRepeticion || (!libre && h0 * v0 === 1 && (C > max || F > max));
+    return { columnas, filas, horizontal, vertical, tope, pideColumnas: C, pideFilas: F, igual: columnas === d.columnas && filas === d.filas && horizontal === h0 && vertical === v0 };
+  }
+  // El borde doblado conserva su parte del alto cuando cambia el grosor de la lana.
+  const bordePara = (d, alto) => { const b = vueltaDe(d), antes = d.filas * d.repeticion.vertical - b; return alto && b ? Math.max(1, Math.round((b * alto) / antes)) : b; };
+  function ajustarA(d, { columnas, filas, horizontal, vertical }) {
+    const repeticion = { horizontal, vertical };
+    if (columnas === d.columnas && filas === d.filas) return { ...d, repeticion };
+    if (d.tecnica === 'tela') return { ...redimensionar(d, columnas, filas), repeticion };
+    if (!sinDibujo(d)) {
+      const n = redimensionar(d, columnas, filas), falta = columnas - d.columnas;
+      if (falta > 0) for (let y = 0; y < filas; y++) {   // las filas lisas siguen lisas en los puntos nuevos
+        const o = y + d.filas - filas, f = o < 0 ? [] : d.celdas.slice(o * d.columnas, (o + 1) * d.columnas);
+        if (f.length && f.every((c) => c === f[0])) n.celdas.fill(f[0], y * columnas, y * columnas + falta);
+      }
+      return { ...n, repeticion };
+    }
+    const g = esRedonda(d) ? (gajosDe(d) * d.repeticion.horizontal) / horizontal : d.gajos;
+    const b0 = vueltaDe(d) * 2, vuelta = d.forma === 'gorro' && b0 ? Math.max(1, Math.round((vueltaDe(d) * filas) / d.filas)) : d.vuelta, b1 = b0 ? vuelta * 2 : 0;
+    const n = crearDiseno({ ...d, columnas, filas, repeticion, gajos: g, vuelta, cortes: d.cortes && columnas / g === d.columnas / gajosDe(d) ? d.cortes : null });
+    n.muestra = d.muestra;
+    n.celdas = n.celdas.map((_, i) => {
+      const r = filas - 1 - Math.floor(i / columnas);
+      const de = r < b1 ? Math.floor((r * b0) / b1) : b0 + Math.floor(((r - b1) * (d.filas - b0)) / (filas - b1));
+      return d.celdas[(d.filas - 1 - Math.min(d.filas - 1, de)) * d.columnas];
+    });
+    return n;
+  }
+
   const medidas = (d) => ({
-    ancho: d.muestra.puntos ? (d.columnas / d.muestra.puntos) * 10 : null,
-    alto: d.muestra.filas ? (d.filas / d.muestra.filas) * 10 : null,
+    ancho: densidad(d).puntos ? (d.columnas / densidad(d).puntos) * 10 : null,
+    alto: densidad(d).filas ? (d.filas / densidad(d).filas) * 10 : null,
   });
   // Ancho ÷ alto de un punto. Sin muestra completa, una proporción habitual del punto jersey.
   const proporcionPunto = ({ muestra: m, tecnica }) => (m.puntos && m.filas ? m.filas / m.puntos : { crochet: 1.1, tela: 1, tapiz: 1 }[tecnica] ?? 1.3);
@@ -1181,8 +1308,6 @@ globalThis.Motivo = (() => {
     for (let y = 0; y < p.alto; y++) for (let x = 0; x < p.ancho * p.unicos; x++) { const c = colorPieza(d, p, x, y); if (c >= 0) usos[c] += p.gajos / p.unicos; }
     return usos;
   }
-  const repeticionesPara = (d, contorno) => (d.muestra.puntos
-    ? Math.max(1, Math.min(LIMITES.maxRepeticion, Math.round((contorno * d.muestra.puntos) / 10 / d.columnas))) : null);
 
   // Tamaño de cada copia en píxeles enteros, para que no se vean juntas entre copias.
   // «cola» es lo que asoma la última fila; «ampliacion», cuánto mayor se dibuja la copia antes de reducirla.
@@ -1203,7 +1328,7 @@ globalThis.Motivo = (() => {
     return JSON.stringify({ formato: FORMATO, version: 1, nombre: d.nombre, descripcion: d.descripcion || undefined, columnas: d.columnas, filas: d.filas,
       paleta: d.paleta, lanas: d.lanas.some(Boolean) ? d.lanas : undefined, muestra: d.muestra, repeticion: d.repeticion,
       forma: d.forma === 'rectangulo' ? undefined : d.forma, cuello: d.forma === 'canesu' ? d.cuello : undefined, gajos: d.gajos > 1 ? d.gajos : undefined, vuelta: d.vuelta || undefined, cortes: d.cortes ?? undefined,
-      tecnica: d.tecnica === 'agujas' ? undefined : d.tecnica, tela: d.tecnica === 'tela' ? d.tela : undefined, celdas });
+      tecnica: d.tecnica === 'agujas' ? undefined : d.tecnica, tela: d.tecnica === 'tela' ? d.tela : undefined, grosor: d.grosor || undefined, objetivo: d.objetivo ?? undefined, celdas });
   }
   function importar(texto) {
     const mal = (error) => ({ ok: false, error });
@@ -1239,6 +1364,8 @@ globalThis.Motivo = (() => {
       forma: FORMAS.includes(o.forma) ? o.forma : 'rectangulo', cuello: cuelloValido(o.cuello) ? o.cuello : 45,
       gajos: Number.isInteger(o.gajos) && o.gajos >= 1 && o.gajos <= LIMITES.max ? o.gajos : 1,
       cortes: Array.isArray(o.cortes) && o.cortes.length <= LIMITES.max && o.cortes.every((n) => Number.isInteger(n) && n >= 1 && n <= NUNCA) ? o.cortes : null, vuelta: vueltaValida(o.vuelta) ? o.vuelta : 0, tecnica,
+      grosor: /^[0-7]$/.test(o.grosor) ? String(o.grosor) : '',
+      objetivo: [o.objetivo?.ancho, o.objetivo?.alto].some(medidaValida) ? { ancho: medidaValida(o.objetivo.ancho) ? o.objetivo.ancho : null, alto: medidaValida(o.objetivo.alto) ? o.objetivo.alto : null } : null,
     }) };
   }
   function nombreArchivo(nombre) {
@@ -1265,9 +1392,9 @@ globalThis.Motivo = (() => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000000' : '#ffffff';
   }
 
-  return { retejer, conHilos, periodo, urdimbreEncima, LIMITES, crearDiseno, colorEn, pintar, linea, numeroFila, numeroPunto, celdaDesdePosicion, crearHistorial, registrar, deshacer, rehacer,
+  return { densidad, UTIL, medidaValida, sinDibujo, planear, ajustarA, retejer, conHilos, periodo, urdimbreEncima, LIMITES, crearDiseno, colorEn, pintar, linea, numeroFila, numeroPunto, celdaDesdePosicion, crearHistorial, registrar, deshacer, rehacer,
     conColor, conLana, anadirColor, quitarColor, redimensionar, perdidaAlRedimensionar, leerDimension, leerRepeticion, leerMuestra, medidas, proporcionPunto, total, mosaico,
-    FORMAS, cuelloValido, vueltaValida, vueltaDe, gajosDe, esRedonda, seRepiteCada, vivos, conCorte, NUNCA, estampar, region, pieza, colorPieza, graficoPieza, tramos, usosPorColor, repeticionesPara,
+    FORMAS, cuelloValido, vueltaValida, vueltaDe, gajosDe, esRedonda, seRepiteCada, vivos, conCorte, NUNCA, estampar, region, pieza, colorPieza, graficoPieza, tramos, usosPorColor,
     exportar, importar, nombreArchivo, guardar, recuperar, tintaSobre };
 })();
 
@@ -2029,7 +2156,7 @@ globalThis.Hilos = (() => {
       acotar($('cota-ancho-final'), $('cota-alto-final'), {});
       const medida = medidasForma(d, p, t), que = `${NOMBRE_FORMA[d.forma]} de ${p.gajos} ${p.gajos === 1 ? 'gajo' : 'gajos'}: ${t.columnas} puntos en la base, ${p.puntos.at(-1) * p.gajos} al final, ${t.filas} vueltas.`;
       $('total-final').textContent = que;
-      $('medidas-final').textContent = medida ? `Medida aproximada: ${medida}.` : 'Añade tu muestra de tensión, en el apartado Muestra, para calcular las medidas.';
+      $('medidas-final').textContent = medida ? `Medida aproximada: ${medida}.` : 'Elige la lana o añade tu muestra, en el paso 2, para calcular las medidas.';
       $('final').setAttribute('aria-label', `${en3D(p) ? 'Vista en 3D; gira con las flechas o arrastrando.' : 'Vista desde arriba.'} ${que}`);
       return;
     }
@@ -2062,7 +2189,7 @@ globalThis.Hilos = (() => {
     $('total-final').textContent = `${p ? 'Triángulo, ' : ''}${repetido}: ${cuantos(t.columnas, col)} × ${cuantos(t.filas, fil)} en total.`;
     $('medidas-final').textContent = enPalabras(t)
       ? `Medida aproximada de la pieza completa: ${enPalabras(t)}.`
-      : 'Añade tu muestra de tensión, en el apartado Muestra, para calcular la medida de la pieza completa.';
+      : 'Elige la lana o añade tu muestra, en el paso 2, para calcular la medida de la pieza completa.';
     c.setAttribute('aria-label', `Vista aproximada de la pieza completa: ${repetido}, ${t.columnas} puntos por ${t.filas} filas`);
   }
 
@@ -2076,7 +2203,7 @@ globalThis.Hilos = (() => {
     tejer($('tejido'), cols, fs, w, w / prop, (x, y) => (justo && M.colorPieza(d, p, x0 + x, y0 + y) < 0 ? null : d.paleta[M.colorEn(d, x0 + x, y0 + y)]), d.tecnica, esTela(d) && ((x, y) => M.urdimbreEncima(d, x0 + x, y0 + y)));
 
     acotar($('cota-ancho'), $('cota-alto'), todo ? m : {});
-    $('medidas').textContent = enPalabras(m) ? `Medida aproximada del gráfico: ${enPalabras(m)}.` : 'Sin muestra no se calculan medidas.';
+    $('medidas').textContent = M.esRedonda(d) && enPalabras(m) ? '' : enPalabras(m) ? `Medida aproximada del gráfico: ${enPalabras(m)}.` : 'Elige el grosor o escribe tu muestra para calcular las medidas.';
     $('pie-tejido').textContent = d.muestra.puntos && d.muestra.filas
       ? 'Imagen aproximada, con la proporción de tu muestra. La lana y la tensión real cambian el resultado.'
       : 'Imagen aproximada, con una proporción genérica. Añade los datos de tu muestra para ajustarla.';
@@ -2086,7 +2213,7 @@ globalThis.Hilos = (() => {
   function dibujar() {
     if (pendiente) return;
     pendiente = true;
-    requestAnimationFrame(() => { pendiente = false; dibujarGrafico(); dibujarTiras(); mostrarTecnica(); mostrarForma(M.pieza(vivo)); dibujarTejido(); if (!$('v-pieza').hidden) dibujarFinal(); });
+    requestAnimationFrame(() => { pendiente = false; dibujarGrafico(); dibujarTiras(); mostrarTecnica(); mostrarPreparacion(); mostrarForma(M.pieza(vivo)); dibujarTejido(); if (!$('v-pieza').hidden) dibujarFinal(); });
   }
 
   /* ---------- Estado e interfaz ---------- */
@@ -2192,7 +2319,10 @@ globalThis.Hilos = (() => {
     $('cuello').removeAttribute('aria-invalid');
     $('vuelta').value = d.vuelta;
     $('vuelta').removeAttribute('aria-invalid');
-    $('error-forma').textContent = $('ajuste').textContent = '';
+    $('error-forma').textContent = $('error-objetivo').textContent = '';
+    $('grosor-aviso').textContent = '';
+    $('obj-ancho').value = t(d.objetivo?.ancho ?? null); $('obj-alto').value = t(d.objetivo?.alto ?? null);
+    for (const id of ['obj-ancho', 'obj-alto']) $(id).removeAttribute('aria-invalid');
     for (const id of ['columnas', 'filas', 'g-puntos', 'g-filas', 'rep-horizontal', 'rep-vertical']) $(id).removeAttribute('aria-invalid');
     $('error-dims').textContent = $('error-muestra').textContent = $('error-rep').textContent = '';
   }
@@ -2644,11 +2774,130 @@ globalThis.Hilos = (() => {
     return r.map(([c, n]) => `${n} ${letra(c)}`).join(', ') + (corta ? `. ${veces > 1 ? `Hazlo ${veces} veces` : 'Hazlo una vez'}${resto ? ` y termina con los ${resto} primeros` : ''}` : '');
   }
   const textoMontaje = (d) => [
+    d.repeticion.horizontal * d.repeticion.vertical > 1 && `El gráfico es una parte: hazlo ${[d.repeticion.horizontal > 1 && `${d.repeticion.horizontal} veces a lo ancho`, d.repeticion.vertical > 1 && `${d.repeticion.vertical} veces a lo largo`].filter(Boolean).join(' y ')}.`,
     `Ligamento: ${LIGAMENTOS[d.tela.ligamento]}.`,
     `Urdimbre, ${d.columnas} hilos de derecha a izquierda: ${secuenciaEscrita(d.tela.urdimbre)}.`,
     `Trama, ${d.filas} pasadas de abajo arriba: ${secuenciaEscrita(d.tela.trama)}.`,
-  ];
+  ].filter(Boolean);
   function mostrarMontaje() { $('montaje').replaceChildren(...textoMontaje(vivo).map((t) => crearE('li', '', t))); }
+
+  /* ---------- Lana, muestra y medidas: lo que decide cuántos puntos tiene la pieza ---------- */
+  const conComa = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+  const TITULO_MEDIDA = {
+    rectangulo: ['Ancho', 'Largo', ''],
+    triangulo: ['Borde largo', 'Alto', 'Un chal suele medir de 140 a 180 cm en el borde largo, y la mitad de alto.'],
+    gorro: ['Contorno del gorro', 'Alto', 'Mide la cabeza y resta de 3 a 5 cm: el tejido estira y así se sujeta. El alto es con el borde ya doblado.'],
+    canesu: ['Contorno abajo del canesú', 'Profundidad', 'Abajo, el canesú abarca el pecho y los dos brazos. Es la medida de toda la vuelta, no solo la del pecho.'],
+  };
+  $('grosor').replaceChildren(new Option('Sin elegir', ''), ...globalThis.Biblioteca.GROSORES.map(([v, t]) => new Option(t, v)));
+  // Sin dibujo todavía, el gráfico se ajusta solo; con dibujo, se propone y decide la persona.
+  function conAjuste(d) {
+    const pl = M.planear(d);
+    return pl && !pl.igual && !pl.tope && M.sinDibujo(d) ? M.ajustarA(d, pl) : d;
+  }
+  function registrarMedidas(d) {
+    const n = conAjuste(d), cambia = n !== d;
+    vivo = n;
+    confirmarCambio();
+    sincronizarCampos();
+    if (cambia) {
+      encajar(); dibujar();
+      const t = M.total(n), { col, fil } = TECNICAS[n.tecnica];
+      $('voz').textContent = `Gráfico ajustado: ${cuantos(t.columnas, col)} × ${cuantos(t.filas, fil)}.`;
+    }
+  }
+  function mostrarPreparacion() {
+    const d = vivo, { col, fil } = TECNICAS[d.tecnica], e = M.densidad(d), t = M.total(d), propia = d.muestra.puntos && d.muestra.filas;
+    const nombre = globalThis.Biblioteca.GROSORES.find(([v]) => v === d.grosor)?.[1].slice(4);
+    const util = M.UTIL[d.tecnica]?.[d.grosor];
+    $('grosor').value = d.grosor;
+    $('grosor-nota').textContent = !nombre ? 'Viene en la etiqueta, como un número del 0 al 7 dentro de un ovillo.' : [util && `Para empezar a probar: ${d.tecnica === 'crochet' ? 'ganchillo' : 'agujas'} de ${util} mm.`, !propia && `Sin tu muestra se calcula con unos ${conComa(e.puntos)} ${col[1]} y ${conComa(e.filas)} ${fil[1]} en 10 cm.`, d.tecnica === 'tapiz' && !propia && 'En tapiz depende mucho de la urdimbre: es solo una idea.'].filter(Boolean).join(' ');
+    const est = M.densidad({ ...d, muestra: { puntos: null, filas: null } });
+    $('g-puntos').placeholder = est ? conComa(est.puntos) : ''; $('g-filas').placeholder = est ? conComa(est.filas) : '';
+    $('r-lana').textContent = [nombre, e.puntos && e.filas && `${conComa(e.puntos)} × ${conComa(e.filas)} en 10 cm${propia ? '' : ', estimado'}`].filter(Boolean).join(' · ') || 'Sin elegir';
+
+    const [a, b, nota] = TITULO_MEDIDA[d.forma], o = d.objetivo ?? {}, pl = M.planear(d);
+    $('l-obj-ancho').textContent = `${a} (cm)`; $('l-obj-alto').textContent = `${b} (cm)`; $('obj-nota').textContent = nota;
+    const tiene = `${cuantos(t.columnas, col)} × ${cuantos(t.filas, fil)}`;
+    $('plan').textContent = !o.ancho && !o.alto ? 'Escribe cuánto quieres que mida y saldrán los puntos.'
+      : !pl ? 'Falta la lana: elige su grosor o escribe tu muestra, en el paso 2, y saldrán los puntos.'
+      : pl.igual ? `El gráfico ya tiene lo que hace falta: ${tiene}.`
+      : pl.tope ? `Harían falta ${cuantos(pl.pideColumnas, col)} × ${cuantos(pl.pideFilas, fil)}, y un dibujo de una sola pieza llega a ${M.LIMITES.max} por lado. Usa un motivo que se repita o una lana más gruesa.`
+      : `Hacen falta ${cuantos(pl.columnas * pl.horizontal, col)} × ${cuantos(pl.filas * pl.vertical, fil)}. El gráfico tiene ${tiene}.`;
+    $('ajustar').hidden = !pl || pl.igual || pl.tope;
+    const m = [t.ancho && cm(t.ancho), t.alto && cm(M.esRedonda(d) ? (t.alto * (t.filas - M.vueltaDe(d))) / t.filas : t.alto)].filter(Boolean).join(' × ');
+    $('r-medidas').textContent = [m, `${t.columnas} × ${t.filas} ${col[1]}`.replace(` ${col[1]}`, '')].filter(Boolean).join(' · ');
+  }
+  $('grosor').addEventListener('change', () => {
+    confirmarCambio();
+    const g = $('grosor').value, m = vivo.muestra, otra = vivo.grosor && g && (m.puntos || m.filas);   // esa muestra era de otra lana
+    registrarMedidas({ ...vivo, grosor: g, muestra: otra ? { puntos: null, filas: null } : m });
+    $('grosor-aviso').textContent = otra ? 'He quitado la muestra que había, porque era de otra lana. Con «Deshacer» vuelve.' : '';
+  });
+  for (const [id, clave] of [['obj-ancho', 'ancho'], ['obj-alto', 'alto']]) $(id).addEventListener('change', () => {
+    const texto = $(id).value.trim().replace(',', '.'), n = texto === '' ? null : Number(texto), mal = n !== null && !M.medidaValida(n);
+    if (mal) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+    $('error-objetivo').textContent = mal ? 'Escribe los centímetros, de 1 a 1000.' : '';
+    if (mal) return;
+    confirmarCambio();
+    const o = { ancho: null, alto: null, ...vivo.objetivo, [clave]: n };
+    registrarMedidas({ ...vivo, objetivo: o.ancho || o.alto ? o : null });
+  });
+  $('ajustar').addEventListener('click', async () => {
+    confirmarCambio();
+    const pl = M.planear(vivo);
+    if (!pl || pl.igual || pl.tope) return;
+    const { pintadas } = M.perdidaAlRedimensionar(vivo, pl.columnas, pl.filas);
+    if (pintadas && !(await preguntar('¿Recortar el dibujo?', `Para esa medida el gráfico pasa a ${pl.columnas} × ${pl.filas}. Se perderán ${pintadas} celdas pintadas, por arriba o por la izquierda. Puedes deshacerlo.`, 'Recortar'))) return;
+    aplicar(M.ajustarA(vivo, pl));
+    sincronizarCampos();
+    encajar(); dibujar();
+  });
+
+  /* ---------- Ayuda ---------- */
+  const AYUDA_POR = {
+    agujas: {
+      muestra: ['Monta unos 5 cm más de puntos que los que caben en 10 cm. Usa la lana, las agujas y los colores de la pieza.', 'Teje hasta tener un cuadrado de unos 15 cm y cierra.', 'Lávalo como lavarás la prenda y déjalo secar plano.', 'Mide 10 cm en el centro, lejos de los bordes. Cuenta los puntos a lo ancho y las filas a lo alto. Los medios puntos también cuentan.', 'Escribe los dos números en el paso 2.'],
+      cuenta: ['Si te salen más puntos de los que buscas, prueba con agujas más gruesas. Si te salen menos, con agujas más finas.', 'Al tejer con dos colores, el que no usas pasa por detrás. Si pasa más de 5 puntos seguidos, crúzalo con el otro para que no se enganche.', 'Con dos colores el tejido queda más apretado que liso: haz la muestra también con dos colores.', 'Si vas a coser piezas, añade un punto más a cada lado para la costura.', 'El gráfico se lee de abajo arriba. Si tejes en plano, las filas del derecho van de derecha a izquierda y las del revés, al contrario.'],
+    },
+    crochet: {
+      muestra: ['Haz una cadeneta de unos 15 cm con la lana y el ganchillo de la pieza.', 'Teje en punto bajo hasta tener un cuadrado, cambiando de color como en tu dibujo.', 'Lávalo y déjalo secar plano.', 'Mide 10 cm en el centro. Cuenta los puntos a lo ancho y las filas a lo alto.', 'Escribe los dos números en el paso 2.'],
+      cuenta: ['Cada celda es un punto bajo. Los demás puntos son más altos y cambian las medidas.', 'Si te salen más puntos de los que buscas, usa un ganchillo más grueso. Si te salen menos, uno más fino.', 'La cadena para girar al final de la fila no está en el gráfico.', 'El color que no usas va escondido dentro de los puntos: gasta más lana y deja el tejido más firme.', 'En piezas redondas los puntos se van desplazando un poco en cada vuelta y las figuras se inclinan.'],
+    },
+    tela: {
+      muestra: ['Monta unos 15 cm de urdimbre, con la separación que usarás en la pieza.', 'Teje unos 15 cm con la trama, apretándola igual que harás después.', 'Sácala del telar, lávala y déjala secar.', 'Mide 10 cm en el centro. Cuenta los hilos de urdimbre a lo ancho y las pasadas de trama a lo alto.', 'Escribe los dos números en el paso 2.'],
+      cuenta: ['La separación la marca tu telar: comprueba que tu peine o tus ranuras admiten esos hilos en 10 cm.', 'La urdimbre tiene que ser más larga que la pieza: añade lo que se pierde al atar y los flecos. En telar de peine o de lizos suele perderse alrededor de medio metro.', 'La tela encoge al salir del telar y otra vez al lavarla. Por eso la muestra se mide lavada.', 'Para que los cuadros salgan cuadrados tiene que haber casi los mismos hilos que pasadas en 10 cm.', 'La sarga necesita cuatro lizos, o una varilla para levantar los hilos. Con un peine sencillo solo sale el tafetán.'],
+    },
+    tapiz: {
+      muestra: ['Monta unos 15 cm de urdimbre, con la separación de la pieza.', 'Teje unos 10 cm, bajando bien la trama hasta que tape la urdimbre.', 'Mide 10 cm. Cuenta los hilos de urdimbre a lo ancho.', 'A lo alto, cuenta las pasadas y divide entre dos: cada fila del gráfico es una de ida y otra de vuelta.', 'Escribe los dos números en el paso 2.'],
+      cuenta: ['Si se ve la urdimbre, separa más sus hilos o usa una trama más gruesa.', 'Deja la trama floja, en arco, antes de bajarla. Si la tensas, los bordes se meten hacia dentro.', 'Donde dos colores se juntan en vertical queda una ranura: enlázalos entre sí o cósela después.', 'Cada zona de color lleva su propio hilo, y ese color solo teje en su zona.', 'La trama gasta mucha más lana que la urdimbre.'],
+    },
+  };
+  const listaE = (tipo, textos) => { const l = crearE(tipo); l.append(...textos.map((t) => crearE('li', '', t))); return l; };
+  function mostrarAyuda() {
+    const t = document.querySelector('[name=ayuda-con]:checked').value, A = AYUDA_POR[t];
+    const dibujar = { agujas: 'Elige un color y una herramienta y toca el gráfico, o usa «Colocar un motivo». La vista de al lado cambia al momento.', tela: 'Da color a los hilos: la tira de arriba es la urdimbre y la de la izquierda, la trama. «Elegir rayas o cuadros» te da un punto de partida.' };
+    $('ayuda-pasos').replaceChildren(...[
+      ['Elige la pieza', 'En «Empezar una pieza» eliges con qué tejes y qué quieres hacer. Lo que tenías abierto se guarda en «Mis diseños».'],
+      ['Lana y muestra', 'Elige el grosor de la lana. Con eso ya hay un cálculo aproximado. Cuando tengas tu muestra, escríbela: es lo que hace que la pieza mida lo que quieres.'],
+      ['Medidas', 'Escribe los centímetros que buscas. Mientras no hayas dibujado, el gráfico se ajusta solo. Si ya hay dibujo, te propone el cambio y decides tú.'],
+      ['Dibuja', dibujar[t] ?? dibujar.agujas],
+      ['Revisa e imprime', 'Mira la pieza completa y sus medidas. Después, «Imprimir patrón» saca el gráfico, los colores y las instrucciones.'],
+    ].map(([a, b]) => { const li = crearE('li'); li.append(crearE('strong', '', a), crearE('span', '', b)); return li; }));
+    $('ayuda-muestra').replaceChildren(listaE('ol', A.muestra));
+    $('ayuda-cuenta').replaceChildren(listaE('ul', A.cuenta));
+  }
+  function abrirAyuda(parte) {
+    confirmarCambio();
+    if (!enHilos()) document.querySelector(`[name=ayuda-con][value=${vivo.tecnica}]`).checked = true;
+    mostrarAyuda();
+    for (const e of $('d-ayuda').querySelectorAll('details')) e.open = e.id === `a-${enHilos() && !parte ? 'hilos' : parte || 'pasos'}`;
+    $('d-ayuda').showModal();
+    $('d-ayuda').scrollTop = 0;
+  }
+  for (const b of document.querySelectorAll('[data-ayuda]')) b.addEventListener('click', () => abrirAyuda(b.dataset.ayuda));
+  for (const r of document.getElementsByName('ayuda-con')) r.addEventListener('change', mostrarAyuda);
+  $('cerrar-ayuda').addEventListener('click', () => $('d-ayuda').close());
 
   /* ---------- Mis diseños: cada pieza se guarda sola, con sus últimos pasos ---------- */
   const CLAVE_DISENO = 'motivo-diseno:', CLAVE_ABIERTO = 'motivo-diseno-abierto', PASOS_GUARDADOS = 25;
@@ -2767,6 +3016,9 @@ globalThis.Hilos = (() => {
     }
     const n = a.celdas.reduce((s, c, i) => s + (c !== b.celdas[i]), 0);
     if (n) return b.celdas.every((c) => c === 0) ? 'Gráfico vaciado' : `${n} ${n === 1 ? 'punto pintado' : 'puntos pintados'}`;
+    if (a.grosor !== b.grosor) return 'Grosor de la lana';
+    if (a.muestra.puntos !== b.muestra.puntos || a.muestra.filas !== b.muestra.filas) return 'Muestra';
+    if (JSON.stringify(a.objetivo) !== JSON.stringify(b.objetivo)) return 'Medidas';
     return a.nombre !== b.nombre ? 'Nombre' : 'Ajustes';
   }
   function mostrarHistorial() {
@@ -2883,7 +3135,6 @@ globalThis.Hilos = (() => {
   /* ---------- Guía de inicio ---------- */
   $('guia').hidden = leer('motivo-guia') === 'vista';
   $('guia-fin').addEventListener('click', () => { $('guia').hidden = true; try { almacen.setItem('motivo-guia', 'vista'); } catch { /* sin acceso */ } });
-  $('ver-guia').addEventListener('click', () => { $('guia').hidden = false; scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ---------- Cada herramienta enseña lo que hace ---------- */
   const UTILES = {
@@ -2951,10 +3202,10 @@ globalThis.Hilos = (() => {
   /* ---------- Empezar una pieza ---------- */
   const MUESTRA = ['Muestra', '28 × 22 puntos, para dibujar un motivo', { columnas: 28, filas: 22 }];
   const REDONDAS = [
-    ['Gorro', '96 puntos de vuelta, borde doblado y corona de 8 gajos', { columnas: 96, filas: 64, forma: 'gorro', gajos: 8, vuelta: 12 }],
-    ['Canesú de suéter', '160 puntos en la base, se estrecha hasta el cuello', { columnas: 160, filas: 44, forma: 'canesu', gajos: 16, cuello: 50 }],
-    ['Chal triangular', '99 puntos en el borde largo', { columnas: 99, filas: 60, forma: 'triangulo' }],
-    ['Bufanda', '40 puntos de ancho y 160 filas', { columnas: 40, filas: 160 }],
+    ['Gorro', '52 cm de contorno, borde doblado y corona de 8 gajos', { columnas: 96, filas: 64, forma: 'gorro', gajos: 8, vuelta: 12, objetivo: { ancho: 52, alto: 22 } }],
+    ['Canesú de suéter', '140 cm abajo, se estrecha hasta el cuello', { columnas: 160, filas: 44, forma: 'canesu', gajos: 16, cuello: 50, objetivo: { ancho: 140, alto: 22 } }],
+    ['Chal triangular', '160 cm en el borde largo y 80 de alto', { columnas: 99, filas: 60, forma: 'triangulo', objetivo: { ancho: 160, alto: 80 } }],
+    ['Bufanda', '25 × 160 cm', { columnas: 40, filas: 160, objetivo: { ancho: 25, alto: 160 } }],
   ];
   const PIEZAS = {
     agujas: [[null, null, 'agujas', [MUESTRA, ...REDONDAS]]],
@@ -2962,12 +3213,12 @@ globalThis.Hilos = (() => {
     telar: [
       ['Rayas y cuadros', 'Se ven los dos hilos. Eliges el color de cada hilo de urdimbre y de cada pasada de trama, y la tela sale sola.', 'tela', [
         ['Muestra de tela', '40 hilos y 40 pasadas', { columnas: 40, filas: 40 }],
-        ['Bufanda en telar', '60 hilos y 180 pasadas', { columnas: 60, filas: 180 }],
-        ['Paño', '120 hilos y 120 pasadas', { columnas: 120, filas: 120 }],
+        ['Bufanda en telar', '30 × 160 cm', { columnas: 60, filas: 180, objetivo: { ancho: 30, alto: 160 } }],
+        ['Paño', '60 × 60 cm', { columnas: 120, filas: 120, objetivo: { ancho: 60, alto: 60 } }],
       ]],
       ['Tapiz', 'La trama tapa la urdimbre. Dibujas figuras libremente en la cuadrícula.', 'tapiz', [
         ['Muestra de tapiz', '30 hilos y 30 filas', { columnas: 30, filas: 30 }],
-        ['Tapiz de pared', '60 hilos y 80 filas', { columnas: 60, filas: 80 }],
+        ['Tapiz de pared', '40 × 50 cm', { columnas: 60, filas: 80, objetivo: { ancho: 40, alto: 50 } }],
       ]],
     ],
   };
@@ -2977,11 +3228,14 @@ globalThis.Hilos = (() => {
     b.type = 'button'; s.className = 'dato'; s.textContent = texto;
     b.append(nombre, s);
     b.addEventListener('click', () => {
-      const n = M.crearDiseno({ ...vivo, forma: 'rectangulo', cuello: 45, gajos: 1, vuelta: 0, cortes: null, ...o, repeticion: { horizontal: 1, vertical: 1 }, tecnica, tela: null });
+      const n = M.crearDiseno({ ...vivo, forma: 'rectangulo', cuello: 45, gajos: 1, vuelta: 0, cortes: null, ...o, repeticion: { horizontal: 1, vertical: 1 }, tecnica, tela: null, objetivo: o.objetivo ?? null });
       if (tecnica === vivo.tecnica) n.muestra = vivo.muestra;   // la muestra de otra técnica no sirve
       if (o.vuelta) n.celdas = n.celdas.map((_, i) => (Math.floor(i / n.columnas) >= n.filas - 2 * o.vuelta ? 1 : 0));   // el borde, en el color B
       $('d-piezas').close();
-      abrirNuevo({ ...n, descripcion: '' }, nombre);
+      abrirNuevo({ ...conAjuste(n), descripcion: '' }, nombre);
+      $('paso-lana').open = $('paso-medidas').open = true;   // lo siguiente es la lana
+      $('paso-lana').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      $('voz').textContent = `${nombre}. Ahora elige la lana, en el paso 2.`;
     });
     li.append(b);
     return li;
@@ -3196,7 +3450,7 @@ globalThis.Hilos = (() => {
   }
   for (const id of ['g-puntos', 'g-filas']) {
     $(id).addEventListener('input', leerCamposMuestra);
-    $(id).addEventListener('change', confirmarCambio);
+    $(id).addEventListener('change', () => { if ($('error-muestra').textContent) confirmarCambio(); else registrarMedidas(vivo); });
   }
 
   // Un valor a medias o fuera de rango avisa, pero la vista conserva el último válido.
@@ -3317,7 +3571,6 @@ globalThis.Hilos = (() => {
     $('v-arriba').hidden = !p?.circular;
     $('v-nombre').textContent = p?.circular ? 'En 3D' : 'Pieza completa';
     if (!p?.circular && vistaElegida() === 'arriba') document.querySelector('[name=vista][value=pieza]').checked = true;
-    $('caja-contorno').hidden = !p?.circular || (d.repeticion.horizontal === 1 && M.gajosDe(d) > 1);
     $('caja-tramos').hidden = !p;
     const lineas = p ? textoTramos(p) : [], junto = lineas.join('\n');
     if (junto === tramosVistos) return;
@@ -3378,17 +3631,6 @@ globalThis.Hilos = (() => {
     if (vale) { vivo = { ...vivo, cuello: n }; dibujar(); }
   });
   $('cuello').addEventListener('change', confirmarCambio);
-  $('ajustar').addEventListener('click', () => {
-    const n = Number($('contorno').value.trim().replace(',', '.'));
-    $('error-forma').textContent = '';
-    $('ajuste').textContent = '';
-    if (!(n >= 10 && n <= 400)) { $('error-forma').textContent = 'Escribe un contorno de 10 a 400 cm.'; return; }
-    if (!vivo.muestra.puntos) { $('error-forma').textContent = 'Para convertir centímetros en puntos falta tu muestra: escribe los puntos en 10 cm, en el apartado Muestra.'; return; }
-    const h = M.repeticionesPara(vivo, n);
-    aplicar({ ...vivo, repeticion: { ...vivo.repeticion, horizontal: h } });
-    sincronizarCampos();
-    $('ajuste').textContent = `${h} ${h === 1 ? 'repetición' : 'repeticiones'} y el motivo cierra justo: ${cm(M.total(vivo).ancho)} de contorno. Para acercarte más, cambia los puntos del motivo.`;
-  });
 
   /* ---------- Archivos ---------- */
   $('exportar').addEventListener('click', () => {
@@ -3462,6 +3704,8 @@ globalThis.Hilos = (() => {
     if (pz) datos.unshift(`${NOMBRE_FORMA[d.forma]}${pz.circular ? `, ${pz.gajos} ${pz.gajos === 1 ? 'gajo' : 'gajos'}` : ''}.`);
     if (pz && medidasForma(d, pz, t)) datos.push(`Medida aproximada: ${medidasForma(d, pz, t)}.`);
     else if (enPalabras(t)) datos.push(`Pieza completa: ${enPalabras(t)}, aproximadamente.`);
+    if (d.grosor) datos.push(`Lana de grosor ${globalThis.Biblioteca.nombreDe('grosor', d.grosor)}.`);
+    if (d.grosor && !(d.muestra.puntos && d.muestra.filas)) datos.push('Medidas estimadas por el grosor, sin muestra completa: teje una antes de empezar.');
     if (d.muestra.puntos || d.muestra.filas) {
       const n = (v) => v.toLocaleString('es');
       datos.push(`Muestra en 10 × 10 cm: ${[d.muestra.puntos && `${n(d.muestra.puntos)} ${col[1]}`, d.muestra.filas && `${n(d.muestra.filas)} ${fil[1]}`].filter(Boolean).join(' × ')}.`);
@@ -3475,7 +3719,7 @@ globalThis.Hilos = (() => {
       celda.innerHTML = `<svg width="6mm" height="6mm" viewBox="0 0 6 6"><use href="#p-s${i}" width="6" height="6"/><rect x=".1" y=".1" width="5.8" height="5.8" fill="none" stroke="#333" stroke-width=".2"/></svg>`;
       f.insertCell().textContent = `${letra(i)}${d.lanas[i] ? ': ' + d.lanas[i] : ''}`;
       const cuenta = (l) => l.filter((x) => x === i).length;
-      f.insertCell().textContent = esTela(d) ? `${cuenta(d.tela.urdimbre)} de urdimbre, ${cuenta(d.tela.trama)} de trama` : usos.toLocaleString('es');
+      f.insertCell().textContent = esTela(d) ? `${cuenta(d.tela.urdimbre) * d.repeticion.horizontal} de urdimbre, ${cuenta(d.tela.trama) * d.repeticion.vertical} de trama` : usos.toLocaleString('es');
     });
 
     // La vista completa puede estar oculta en pantalla, y oculta no tiene ancho que medir.
@@ -3635,7 +3879,8 @@ globalThis.Hilos = (() => {
     confirmarCambio();
     const destino = $('usar-en').value, nuevo = destino === 'nuevo';
     const d = nuevo ? M.anadirColor(vivo, l.color) : vivo, i = nuevo ? d.paleta.length - 1 : Number(destino);
-    aplicar(M.conLana(M.conColor(d, i, l.color), i, B.etiqueta(l)));
+    const n = M.conLana(M.conColor(d, i, l.color), i, B.etiqueta(l));
+    if (!n.grosor && /^[0-7]$/.test(l.grosor)) { confirmarCambio(); registrarMedidas({ ...n, grosor: l.grosor }); } else aplicar(n);
     activo = i;
     mostrarPaleta();
     mostrarDestinos(destino);
@@ -3977,7 +4222,7 @@ globalThis.Hilos = (() => {
   function llevarAlEditor(prenda, d, lanas) {
     const usadas = lanas.map((_, i) => i).filter((i) => d.figura.celdas.includes(i));
     const forma = { 'Chal triangular': 'triangulo', 'Suéter con canesú circular': 'canesu' }[prenda.nombre] ?? (prenda.nombre.startsWith('Gorro') ? 'gorro' : 'rectangulo');
-    const n = M.crearDiseno({ ...vivo, columnas: d.figura.ancho, filas: d.figura.alto, forma, gajos: 1, vuelta: 0, cortes: null, tecnica: 'agujas', tela: null, repeticion: { horizontal: 1, vertical: 1 }, paleta: usadas.map((i) => misHilos.lanas[lanas[i].i].color), lanas: usadas.map((i) => nombreLana(misHilos.lanas[lanas[i].i], lanas[i].i)) });
+    const n = M.crearDiseno({ ...vivo, columnas: d.figura.ancho, filas: d.figura.alto, forma, gajos: 1, vuelta: 0, cortes: null, tecnica: 'agujas', tela: null, objetivo: null, repeticion: { horizontal: 1, vertical: 1 }, paleta: usadas.map((i) => misHilos.lanas[lanas[i].i].color), lanas: usadas.map((i) => nombreLana(misHilos.lanas[lanas[i].i], lanas[i].i)) });
     n.celdas = d.figura.celdas.map((c) => usadas.indexOf(c));
     n.muestra = vivo.muestra;
     const ir = document.querySelector('[name=seccion][value=dibujar]');
@@ -4140,6 +4385,8 @@ globalThis.Hilos = (() => {
     if (hilos) calcularHilos();
     else { if (!zoomPropio) encajar(); dibujar(); }
   });
+
+  $('imprimir-2').addEventListener('click', () => $('imprimir').click());
 
   /* ---------- Arranque ---------- */
   if (innerWidth <= 640) document.querySelectorAll('.banda').forEach((b) => { b.open = false; });
