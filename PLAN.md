@@ -57,6 +57,11 @@
 - Sigue guardándose solo en el navegador. Verlos desde varios dispositivos necesita cuentas y un servidor.
 - Pendiente: copia de todos los diseños en un solo archivo.
 
+## Hecho: undécima entrega, medidas con dibujo
+- Canesú, gorro y triángulo enseñan en un dibujo qué se mide, con letras que coinciden con los campos.
+- El cuello del canesú se pide en centímetros. Con el pecho y el brazo se calculan las tres medidas.
+- Pendiente: que alguien que teja canesús revise la holgura (8 cm de pecho, 4 de brazo) y las proporciones, sobre todo en tallas infantiles.
+
 ## Más adelante: aprender desde cero
 Una sección para principiantes, aparte del editor y enlazada desde la ayuda:
 - Dos agujas: montar, derecho, revés, aumentar, menguar, cerrar.

@@ -307,6 +307,21 @@ dialog.ancho { width: min(56rem, calc(100vw - 1.5rem)); }
 .ficha .nota { margin-top: .5rem; }
 .objetivo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end; margin-top: .75rem; }
 #grosor-aviso:empty { display: none; }
+#cuello-sale:empty, #cuerpo-aviso:empty { display: none; }
+#caja-cuerpo { margin: .75rem 0; }
+#caja-cuerpo .boton { margin-top: .75rem; }
+.esquema { margin: 1rem 0 1.25rem; --senal: #a04f38; }
+.esquema svg { display: block; width: 100%; max-width: 25rem; height: auto; margin: 0 auto 1rem; overflow: visible; }
+.esquema path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.esquema .resto { stroke: var(--borde-control); stroke-width: 1.25; }
+.esquema .zona { fill: #ebe3d5; stroke: var(--borde-control); stroke-width: 1.25; }
+.esquema .detras { stroke: var(--senal); stroke-width: 1.5; stroke-dasharray: 2 5; }
+.esquema .cota-linea { stroke: var(--senal); stroke-width: 2; transition: stroke-width var(--calma); }
+.esquema text { font: 400 13px var(--letra); fill: var(--tinta); }
+.esquema .cota-letra { font-weight: 600; font-size: 15px; fill: var(--senal); }
+.esquema ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; font-size: .9375rem; color: var(--tinta-suave); }
+.esquema strong { font-weight: 500; color: var(--tinta); }
+.esquema[data-foco=A] [data-cota=A] .cota-linea, .esquema[data-foco=B] [data-cota=B] .cota-linea, .esquema[data-foco=C] [data-cota=C] .cota-linea { stroke-width: 4; }
 #plan { margin: 1rem 0 .75rem; }
 .guia > p { margin: 0 0 .75rem; max-width: 60ch; }
 #paso-lana, #paso-medidas { scroll-margin-top: var(--alto-mando, 3.6rem); }
@@ -540,12 +555,28 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
       <summary><h2>3. Medidas</h2><span class="resumen" id="r-medidas"></span></summary>
       <label class="linea" id="caja-forma" for="forma">Forma <select class="campo" id="forma"></select></label>
       <p class="nota" id="forma-nota"></p>
+      <figure class="esquema" id="esquema" hidden>
+        <svg id="esquema-dibujo" viewBox="0 0 340 246" role="img"></svg>
+        <ul id="esquema-lista"></ul>
+      </figure>
       <div class="objetivo">
         <label class="apilado" for="obj-ancho"><span id="l-obj-ancho">Ancho (cm)</span> <input class="campo" id="obj-ancho" inputmode="decimal" autocomplete="off" aria-describedby="error-objetivo plan"></label>
         <label class="apilado" for="obj-alto"><span id="l-obj-alto">Alto (cm)</span> <input class="campo" id="obj-alto" inputmode="decimal" autocomplete="off" aria-describedby="error-objetivo plan"></label>
+        <label class="apilado" for="cuello" id="caja-cuello" hidden>C · Cuello (cm) <input class="campo" id="cuello" inputmode="decimal" autocomplete="off" aria-describedby="error-objetivo cuello-sale"></label>
       </div>
-      <p class="nota" id="obj-nota"></p>
       <p class="error" id="error-objetivo" role="alert"></p>
+      <p class="nota" id="cuello-sale"></p>
+      <details id="caja-cuerpo" hidden>
+        <summary>No sé estas medidas: calcularlas con mi cuerpo</summary>
+        <p class="nota">Mide con una cinta, sin apretar. El pecho, por su parte más ancha. El brazo, por lo más ancho, cerca de la axila.</p>
+        <div class="objetivo">
+          <label class="apilado" for="c-pecho">Contorno del pecho (cm) <input class="campo" id="c-pecho" inputmode="decimal" autocomplete="off" aria-describedby="error-cuerpo"></label>
+          <label class="apilado" for="c-brazo">Contorno del brazo (cm) <input class="campo" id="c-brazo" inputmode="decimal" autocomplete="off" aria-describedby="error-cuerpo"></label>
+        </div>
+        <p class="error" id="error-cuerpo" role="alert"></p>
+        <button class="boton" id="usar-cuerpo" type="button">Calcular las medidas</button>
+        <p class="nota" id="cuerpo-aviso" role="status"></p>
+      </details>
       <p id="plan"></p>
       <button class="boton principal" id="ajustar" type="button" hidden>Ajustar el gráfico</button>
       <h3>Tamaño del gráfico</h3>
@@ -564,7 +595,6 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
         <p class="nota" id="nota-dims">De 2 a 200 de cada uno, al pulsar «Aplicar tamaño». Se añade o recorta por arriba y por la izquierda.</p>
         <p class="nota" id="nota-rep">Repeticiones: de 1 a 40, contando el motivo original. Se aplican al momento.</p>
       </form>
-      <label class="linea ajuste" for="cuello" id="caja-cuello" hidden>Puntos del cuello, en % de la base <input class="campo" id="cuello" type="number" min="20" max="90" step="1" inputmode="numeric" autocomplete="off"></label>
       <p class="error" id="error-forma" role="alert"></p>
       <label class="linea ajuste" for="vuelta" id="caja-vuelta" hidden>Borde doblado (vueltas) <input class="campo" id="vuelta" type="number" min="0" max="40" step="1" inputmode="numeric" autocomplete="off"></label>
       <details class="panel-tela" open>
@@ -1271,7 +1301,7 @@ globalThis.Motivo = (() => {
 
   /* ---------- Formas: la pieza como filas de distinto número de puntos ---------- */
   const FORMAS = ['rectangulo', 'triangulo', 'gorro', 'canesu'];
-  const cuelloValido = (n) => Number.isInteger(n) && n >= 20 && n <= 90;   // % de los puntos de la base
+  const cuelloValido = (n) => Number.isFinite(n) && n >= 20 && n <= 90;   // % de los puntos de la base
   const vueltaValida = (n) => Number.isInteger(n) && n >= 0 && n <= 40;
   // El borde doblado gasta el doble de vueltas y debe dejar sitio al gorro.
   const vueltaDe = (d) => (d.forma === 'gorro' ? Math.min(d.vuelta, Math.floor(d.filas * d.repeticion.vertical * 0.25)) : 0);
@@ -2405,7 +2435,8 @@ globalThis.Hilos = (() => {
     $('g-filas').value = t(d.muestra.filas);
     $('rep-horizontal').value = d.repeticion.horizontal;
     $('rep-vertical').value = d.repeticion.vertical;
-    $('cuello').value = d.cuello;
+    $('cuello').value = d.forma === 'canesu' && cuelloEnCm(d) ? conComa(cuelloEnCm(d)) : '';
+    $('cuerpo-aviso').textContent = $('error-cuerpo').textContent = '';
     $('cuello').removeAttribute('aria-invalid');
     $('vuelta').value = d.vuelta;
     $('vuelta').removeAttribute('aria-invalid');
@@ -2874,11 +2905,74 @@ globalThis.Hilos = (() => {
   /* ---------- Lana, muestra y medidas: lo que decide cuántos puntos tiene la pieza ---------- */
   const conComa = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
   const TITULO_MEDIDA = {
-    rectangulo: ['Ancho', 'Largo', ''],
-    triangulo: ['Borde largo', 'Alto', 'Un chal suele medir de 140 a 180 cm en el borde largo, y la mitad de alto.'],
-    gorro: ['Contorno del gorro', 'Alto', 'Mide la cabeza y resta de 3 a 5 cm: el tejido estira y así se sujeta. El alto es con el borde ya doblado.'],
-    canesu: ['Contorno abajo del canesú', 'Profundidad', 'Abajo, el canesú abarca el pecho y los dos brazos. Es la medida de toda la vuelta, no solo la del pecho.'],
+    rectangulo: ['Ancho', 'Largo'], triangulo: ['A · Borde largo', 'B · Alto'], gorro: ['A · Contorno', 'B · Alto'], canesu: ['A · Contorno abajo', 'B · Alto'],
   };
+  /* Dibujo que señala cada medida. Las letras son las de los campos. */
+  const COTA = (letra, d, x, y, valor, marca = '') => `<g data-cota="${letra}"><path class="cota-linea" d="${d}"/>${marca}<text x="${x}" y="${y}"><tspan class="cota-letra">${letra}</tspan>${valor ? `<tspan dx="6">${valor}</tspan>` : ''}</text></g>`;
+  const ESQUEMAS = {
+    canesu: (a, b, c) => `
+      <path class="resto" d="M108 128V236H212V128M62 112L30 206L56 215L108 128M258 112L290 206L264 215L212 128"/>
+      <path class="zona" d="M132 42Q84 60 62 112Q160 158 258 112Q236 60 188 42Q160 62 132 42Z"/>
+      <path class="detras" d="M62 112Q160 84 258 112"/><path class="resto" d="M132 42Q160 30 188 42"/>
+      ${COTA('A', 'M62 112Q160 158 258 112', 268, 112, a)}
+      ${COTA('B', 'M160 52V135M154 52H166M154 135H166', 169, 82, b)}
+      ${COTA('C', 'M132 42Q160 30 188 42Q160 62 132 42', 196, 32, c)}`,
+    gorro: (a, b) => `
+      <path class="zona" d="M92 186V120Q92 40 160 40Q228 40 228 120V186Z"/>
+      <path class="zona" d="M86 176V212Q160 232 234 212V176Q160 186 86 176Z"/>
+      ${COTA('A', 'M86 200Q160 220 234 200', 244, 205, a)}
+      ${COTA('B', 'M62 40V216M56 40H68M56 216H68', 8, 130, '', b ? `<text x="8" y="150">${b}</text>` : '')}`,
+    triangulo: (a, b) => `
+      <path class="zona" d="M40 60H280L160 200Z"/>
+      ${COTA('A', 'M40 44H280M40 38V50M280 38V50', 130, 32, a)}
+      ${COTA('B', 'M160 60V200M154 60H166M154 200H166', 170, 118, b)}`,
+  };
+  const EXPLICA = {
+    canesu: [['A', 'Contorno abajo.', 'La vuelta completa a la altura de las axilas, por fuera de los dos brazos y pasando por delante y por detrás. No es solo el pecho.'],
+      ['B', 'Alto.', 'En línea recta por delante, desde el borde del cuello hasta la altura de las axilas.'],
+      ['C', 'Cuello.', 'La vuelta completa del borde de arriba. Tiene que pasar la cabeza: en una persona adulta, unos 50 cm.']],
+    gorro: [['A', 'Contorno.', 'Mide la cabeza por encima de las orejas y resta de 3 a 5 cm: el tejido estira y así se sujeta.'],
+      ['B', 'Alto.', 'Desde el borde, ya doblado, hasta arriba del todo. Para una persona adulta, unos 22 cm.']],
+    triangulo: [['A', 'Borde largo.', 'De punta a punta, lo que rodea los hombros. Suele medir de 140 a 180 cm.'],
+      ['B', 'Alto.', 'Del centro del borde largo a la punta de abajo. Suele ser la mitad del borde largo.']],
+  };
+  // El cuello se guarda como parte del contorno de abajo; en pantalla se habla siempre en centímetros.
+  const baseCanesu = (d) => d.objetivo?.ancho ?? M.total(d).ancho;
+  const cuelloEnCm = (d) => { const b = baseCanesu(d); return b && Math.round(b * d.cuello) / 100; };
+  const conCuello = (d, cmCuello) => ({ ...d, cuello: Math.round((cmCuello / baseCanesu(d)) * 10000) / 100 });
+  let esquemaVisto = '';
+  function mostrarEsquema(d) {
+    const f = ESQUEMAS[d.forma], o = d.objetivo ?? {}, v = (n) => (n ? cm(n) : ''), c = d.forma === 'canesu' && o.ancho ? cuelloEnCm(d) : 0;
+    $('esquema').hidden = !f;
+    $('caja-cuerpo').hidden = d.forma !== 'canesu';
+    const clave = [d.forma, o.ancho, o.alto, c].join();
+    if (!f || clave === esquemaVisto) return;
+    esquemaVisto = clave;
+    $('esquema-dibujo').innerHTML = f(v(o.ancho), v(o.alto), v(c));   // solo números ya validados
+    $('esquema-dibujo').setAttribute('aria-label', `${NOMBRE_FORMA[d.forma]} con las medidas señaladas: ${EXPLICA[d.forma].map(([l, t]) => `${l}, ${t.slice(0, -1).toLowerCase()}`).join('; ')}`);
+    $('esquema-lista').replaceChildren(...EXPLICA[d.forma].map(([l, t, x]) => {
+      const li = crearE('li');
+      li.dataset.cota = l;
+      li.append(crearE('strong', '', `${l} · ${t}`), ` ${x}`);
+      return li;
+    }));
+  }
+  for (const [id, l] of [['obj-ancho', 'A'], ['obj-alto', 'B'], ['cuello', 'C']]) {
+    $(id).addEventListener('focus', () => { $('esquema').dataset.foco = l; });
+    $(id).addEventListener('blur', () => { delete $('esquema').dataset.foco; });
+  }
+  // Del cuerpo a la prenda: 8 cm de holgura en el pecho y 4 en cada brazo; bajo las axilas, cuerpo y mangas comparten puntos.
+  $('usar-cuerpo').addEventListener('click', () => {
+    const [pecho, brazo] = ['c-pecho', 'c-brazo'].map((id) => Number($(id).value.trim().replace(',', '.')));
+    const mal = !(pecho >= 40 && pecho <= 200) ? ['c-pecho', 'Escribe el contorno del pecho, de 40 a 200 cm.'] : !(brazo >= 10 && brazo <= 80) ? ['c-brazo', 'Escribe el contorno del brazo, de 10 a 80 cm.'] : null;
+    for (const id of ['c-pecho', 'c-brazo']) if (mal?.[0] === id) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+    $('error-cuerpo').textContent = mal ? mal[1] : '';
+    if (mal) { $(mal[0]).focus(); return; }
+    confirmarCambio();
+    const prenda = pecho + 8, ancho = Math.round(prenda * 0.81 + 2 * (brazo + 4)), alto = Math.round(prenda * 0.21), cuello = Math.round(Math.max(44, Math.min(52, prenda / 2)));
+    registrarMedidas(conCuello({ ...vivo, objetivo: { ancho, alto } }, Math.max(ancho * 0.2, Math.min(ancho * 0.9, cuello))));
+    $('cuerpo-aviso').textContent = `Listo: A ${ancho} cm, B ${alto} cm y C ${cuello} cm, con 8 cm de holgura en el pecho. Puedes cambiarlos arriba.`;
+  });
   $('grosor-trama').replaceChildren(new Option('Igual que la urdimbre', ''), ...globalThis.Biblioteca.GROSORES.map(([v, t]) => new Option(t, v)));
   $('grosor').replaceChildren(new Option('Sin elegir', ''), ...globalThis.Biblioteca.GROSORES.map(([v, t]) => new Option(t, v)));
   // Sin dibujo todavía, el gráfico se ajusta solo; con dibujo, se propone y decide la persona.
@@ -2910,8 +3004,12 @@ globalThis.Hilos = (() => {
     $('g-puntos').placeholder = est ? conComa(est.puntos) : ''; $('g-filas').placeholder = est ? conComa(est.filas) : '';
     $('r-lana').textContent = [nombre, e.puntos && e.filas && `${conComa(e.puntos)} × ${conComa(e.filas)} en 10 cm${propia ? '' : ', estimado'}`].filter(Boolean).join(' · ') || 'Sin elegir';
 
-    const [a, b, nota] = TITULO_MEDIDA[d.forma], o = d.objetivo ?? {}, pl = M.planear(d);
-    $('l-obj-ancho').textContent = `${a} (cm)`; $('l-obj-alto').textContent = `${b} (cm)`; $('obj-nota').textContent = nota;
+    const [a, b] = TITULO_MEDIDA[d.forma], o = d.objetivo ?? {}, pl = M.planear(d);
+    $('l-obj-ancho').textContent = `${a} (cm)`; $('l-obj-alto').textContent = `${b} (cm)`;
+    mostrarEsquema(d);
+    const pz = d.forma === 'canesu' && t.ancho ? M.pieza(d) : null, sale = pz && (t.ancho * pz.puntos.at(-1)) / pz.ancho;
+    $('cuello-sale').textContent = !pz ? '' : pz.propio ? `El cuello sale de ${cm(sale)}: lo deciden los menguados que elegiste.`
+      : `Con ${pz.gajos} gajos, el cuello sale de ${cm(sale)}.${Math.abs(sale - cuelloEnCm(d)) > 3 ? ' Cada gajo termina en puntos enteros; para acercarte más, prueba otro valor en «Un gajo cada».' : ''}`;
     const tiene = `${cuantos(t.columnas, col)} × ${cuantos(t.filas, fil)}`;
     $('plan').textContent = !o.ancho && !o.alto ? 'Escribe cuánto quieres que mida y saldrán los puntos.'
       : !pl ? 'Falta la lana: elige su grosor o escribe tu muestra, en el paso 2, y saldrán los puntos.'
@@ -2936,7 +3034,8 @@ globalThis.Hilos = (() => {
     if (mal) return;
     confirmarCambio();
     const o = { ancho: null, alto: null, ...vivo.objetivo, [clave]: n };
-    registrarMedidas({ ...vivo, objetivo: o.ancho || o.alto ? o : null });
+    const antes = vivo.forma === 'canesu' && cuelloEnCm(vivo), d = { ...vivo, objetivo: o.ancho || o.alto ? o : null };
+    registrarMedidas(antes && clave === 'ancho' && n ? conCuello(d, Math.max(n * 0.2, Math.min(n * 0.9, antes))) : d);   // el cuello sigue midiendo lo mismo
   });
   $('ajustar').addEventListener('click', async () => {
     confirmarCambio();
@@ -3183,7 +3282,8 @@ globalThis.Hilos = (() => {
     if (a.repeticion.horizontal !== b.repeticion.horizontal || a.repeticion.vertical !== b.repeticion.vertical) return `Repeticiones: ${b.repeticion.horizontal} × ${b.repeticion.vertical}`;
     if (a.paleta.length !== b.paleta.length) return b.paleta.length > a.paleta.length ? 'Color añadido' : 'Color quitado';
     if (a.paleta.some((c, i) => c !== b.paleta[i])) return 'Color cambiado';
-    if (a.gajos !== b.gajos || a.cuello !== b.cuello || String(a.cortes) !== String(b.cortes)) return 'Menguados';
+    if (a.cuello !== b.cuello && a.gajos === b.gajos) return 'Medidas';
+    if (a.gajos !== b.gajos || String(a.cortes) !== String(b.cortes)) return 'Menguados';
     if (a.tecnica !== b.tecnica) return TECNICAS[b.tecnica].nombre;
     if (b.tela && a.tela) {
       const c = (k) => a.tela[k].reduce((s, x, i) => s + (x !== b.tela[k][i]), 0), u = c('urdimbre'), t = c('trama');
@@ -3381,7 +3481,7 @@ globalThis.Hilos = (() => {
   const MUESTRA = ['Muestra', '28 × 22 puntos, para dibujar un motivo', { columnas: 28, filas: 22 }];
   const REDONDAS = [
     ['Gorro', '52 cm de contorno, borde doblado y corona de 8 gajos', { columnas: 96, filas: 64, forma: 'gorro', gajos: 8, vuelta: 12, objetivo: { ancho: 52, alto: 22 } }],
-    ['Canesú de suéter', '140 cm abajo, se estrecha hasta el cuello', { columnas: 160, filas: 44, forma: 'canesu', gajos: 16, cuello: 50, objetivo: { ancho: 140, alto: 22 } }],
+    ['Canesú de suéter', 'La parte de arriba, del cuello a las axilas', { columnas: 160, filas: 44, forma: 'canesu', gajos: 16, cuello: 37.14, objetivo: { ancho: 140, alto: 22 } }],
     ['Chal triangular', '160 cm en el borde largo y 80 de alto', { columnas: 99, filas: 60, forma: 'triangulo', objetivo: { ancho: 160, alto: 80 } }],
     ['Bufanda', '25 × 160 cm', { columnas: 40, filas: 160, objetivo: { ancho: 25, alto: 160 } }],
   ];
@@ -3759,7 +3859,7 @@ globalThis.Hilos = (() => {
   function medidasForma(d, p, t) {
     if (!p.circular) return enPalabras(t);
     const cuello = t.ancho && (t.ancho * p.puntos.at(-1)) / p.ancho;
-    return [t.ancho && `${cm(t.ancho)} de contorno${d.forma === 'canesu' ? ` en la base y ${cm(cuello)} en el cuello` : ''}`, t.alto && `${cm((t.alto * (p.alto - 2 * M.vueltaDe(d))) / p.alto + (t.alto * M.vueltaDe(d)) / p.alto)} de ${d.forma === 'gorro' ? `alto${M.vueltaDe(d) ? ' con el borde doblado' : ''}` : 'profundidad'}`].filter(Boolean).join(', ');
+    return [t.ancho && `${cm(t.ancho)} de contorno${d.forma === 'canesu' ? ` en la base y ${cm(cuello)} en el cuello` : ''}`, t.alto && `${cm((t.alto * (p.alto - 2 * M.vueltaDe(d))) / p.alto + (t.alto * M.vueltaDe(d)) / p.alto)} de ${d.forma === 'gorro' ? `alto${M.vueltaDe(d) ? ' con el borde doblado' : ''}` : 'alto'}`].filter(Boolean).join(', ');
   }
 
   // Vista desde arriba: cada píxel busca su vuelta (radio) y su punto (ángulo).
@@ -3803,13 +3903,14 @@ globalThis.Hilos = (() => {
   }
 
   $('forma').addEventListener('change', () => { aplicar({ ...vivo, forma: $('forma').value, cortes: null }); });
-  $('cuello').addEventListener('input', () => {
-    const n = Number($('cuello').value), vale = M.cuelloValido(n);
+  $('cuello').addEventListener('change', () => {
+    const n = Number($('cuello').value.trim().replace(',', '.')), base = baseCanesu(vivo), vale = base && M.cuelloValido((n / base) * 100);
     if (vale) $('cuello').removeAttribute('aria-invalid'); else $('cuello').setAttribute('aria-invalid', 'true');
-    $('error-forma').textContent = vale ? '' : 'El cuello debe ser un número entero de 20 a 90.';
-    if (vale) { vivo = { ...vivo, cuello: n }; dibujar(); }
+    $('error-objetivo').textContent = vale ? '' : !base ? 'Escribe primero el contorno de abajo, la medida A.' : `Para ese contorno, el cuello puede medir de ${Math.ceil(base * 0.2)} a ${Math.floor(base * 0.9)} cm.`;
+    if (!vale) return;
+    confirmarCambio();
+    registrarMedidas(conCuello(vivo, n));
   });
-  $('cuello').addEventListener('change', confirmarCambio);
 
   /* ---------- Archivos ---------- */
   $('exportar').addEventListener('click', () => { confirmarCambio(); descargarDiseno(vivo); });
