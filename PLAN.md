@@ -73,11 +73,15 @@
 - Desde «Mis hilos» las lanas pasan al cálculo; desde «Dibujar», al diseño. Copia de seguridad en un archivo, con las fotos.
 - Pendiente: probar el color con fotos reales de teléfono.
 
-## Más adelante: catálogos de marcas y tiendas
-- No se ha encontrado una API pública de DROPS ni de Katia. Vías posibles: permiso directo de la marca, o catálogos de programas de afiliados (Katia y Hobbii figuran en Awin según directorios de terceros; sin confirmar).
-- Ravelry tiene API, con clave y condiciones propias. Una clave no puede ir en una página pública: hace falta un servidor.
-- Cualquier catálogo con existencias al día necesita ese servidor; encaja con la fase de cuentas.
-- No copiar fotos ni cartas de color de las marcas sin permiso.
+## Hecho: decimocuarta entrega, catálogo de marcas
+- Separado de «Mis existencias» (lo que hay en casa). Busca por marca, línea, grosor y color, y ordena por parecido a un color.
+- Datos de temperature-blanket.com (CC BY 4.0), dentro de la página: sin claves ni servidor. Se actualiza con `herramientas/catalogo.py`.
+- Límites: no trae composición, precio ni disponibilidad, y faltan líneas (de Katia, solo 4). Los tonos son aproximados.
+
+## Más adelante: ampliar el catálogo
+- Pedir a DROPS y Katia permiso y cartas completas. Programas de afiliados: Katia y Hobbii figuran en Awin según terceros; sin confirmar.
+- La misma fuente tiene una API en RapidAPI (plan gratuito de 500 consultas al mes, según un buscador), y Ravelry tiene otra con clave. Una clave no puede ir en una página pública: necesitan servidor.
+- No copiar fotos de las marcas sin permiso.
 
 ## Más adelante: aprender desde cero
 Una sección para principiantes, aparte del editor y enlazada desde la ayuda:
