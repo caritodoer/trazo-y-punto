@@ -68,6 +68,17 @@
 - Las cifras se leyeron a través de un buscador, no en las páginas originales. Pendiente cotejarlas, sobre todo brazo y sisa de bebé, donde hay dos versiones publicadas.
 - Las medidas del canesú (A, B, C) las calcula la página; falta contrastarlas con patrones reales.
 
+## Hecho: decimotercera entrega, inventario de lanas
+- Foto, color tomado de la foto (con corrección de luz si hay un papel blanco), gramos disponibles, metros por ovillo, grosor y enlace de compra.
+- Desde «Mis hilos» las lanas pasan al cálculo; desde «Dibujar», al diseño. Copia de seguridad en un archivo, con las fotos.
+- Pendiente: probar el color con fotos reales de teléfono.
+
+## Más adelante: catálogos de marcas y tiendas
+- No se ha encontrado una API pública de DROPS ni de Katia. Vías posibles: permiso directo de la marca, o catálogos de programas de afiliados (Katia y Hobbii figuran en Awin según directorios de terceros; sin confirmar).
+- Ravelry tiene API, con clave y condiciones propias. Una clave no puede ir en una página pública: hace falta un servidor.
+- Cualquier catálogo con existencias al día necesita ese servidor; encaja con la fase de cuentas.
+- No copiar fotos ni cartas de color de las marcas sin permiso.
+
 ## Más adelante: aprender desde cero
 Una sección para principiantes, aparte del editor y enlazada desde la ayuda:
 - Dos agujas: montar, derecho, revés, aumentar, menguar, cerrar.

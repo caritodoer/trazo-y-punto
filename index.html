@@ -183,8 +183,16 @@ dialog .grupo.final, #dialogo .grupo { justify-content: flex-end; }
 .punto { display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; border: 1px solid var(--borde-control); border-radius: 50%; }
 #estante .boton { border-color: transparent; padding: .4rem .5rem; }
 #estante .boton:first-child { border-color: var(--borde-control); padding-inline: 1rem; }
-#l-foto { min-height: 44px; max-width: 100%; }
-#foto-previa { width: 120px; height: 90px; object-fit: cover; border-radius: 6px; }
+#l-foto { min-height: 44px; width: 100%; min-width: 0; }
+#ficha-lana .apilado { min-width: 0; }
+#foto-previa { display: block; max-width: 100%; max-height: 20rem; border-radius: 6px; cursor: crosshair; }
+.marco-foto { position: relative; width: fit-content; max-width: 100%; margin: .5rem 0; }
+.marco-foto span { position: absolute; width: 1.5rem; height: 1.5rem; margin: -.75rem; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px #312d28; pointer-events: none; }
+#marca-blanco { border-radius: 2px; }
+.inventario { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; border-block: 1px solid var(--linea); padding: 1.25rem 0; margin: 0 max(clamp(1rem, 5vw, 4rem), calc((100% - 1320px) / 2 + clamp(1rem, 5vw, 4rem))) 2.5rem; }
+.inventario p { margin: 0; flex: 1 1 15rem; }
+.inventario strong { display: block; font-weight: 500; }
+#estante a.boton { display: inline-flex; align-items: center; color: var(--tinta); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
 #impresion { display: none; }
 
 
@@ -566,9 +574,9 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
       <ul id="lanas"></ul>
       <div class="grupo">
         <button class="boton" id="anadir-lana" type="button">Añadir lana</button>
-        <button class="boton principal" id="abrir-biblioteca" type="button" aria-haspopup="dialog">Biblioteca de lanas</button>
+        <button class="boton principal" id="abrir-biblioteca" type="button" aria-haspopup="dialog">Elegir de mi inventario</button>
       </div>
-      <p class="nota">En la biblioteca apuntas tus lanas, con foto si quieres, y pasas su color a este motivo.</p>
+      <p class="nota">En tu inventario apuntas tus lanas con foto, color, grosor y cantidad, y las pasas a este diseño.</p>
     </details>
     <details class="banda" id="paso-medidas" open>
       <summary><h2>3. Medidas</h2><span class="resumen" id="r-medidas"></span></summary>
@@ -828,6 +836,10 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 
 <div class="hilos" id="vista-hilos" role="main" hidden>
   <h1>¿Qué puede nacer de lo que ya tienes?</h1>
+  <div class="inventario">
+    <p><strong>Mi inventario de lanas</strong><span class="nota" id="resumen-inventario">Haz una foto a cada lana, toma su color y apunta cuánto te queda.</span></p>
+    <button class="boton principal" id="abrir-inventario" type="button" aria-haspopup="dialog">Abrir mi inventario</button>
+  </div>
   <div class="hilos-cuerpo">
     <form id="form-hilos" novalidate>
       <section aria-labelledby="t-mis-hilos">
@@ -892,13 +904,18 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 
 <dialog id="biblioteca" aria-labelledby="t-biblioteca">
   <div class="cabecera">
-    <h2 id="t-biblioteca">Biblioteca de lanas</h2>
+    <h2 id="t-biblioteca">Mi inventario de lanas</h2>
     <button class="boton" id="cerrar-biblioteca" type="button">Cerrar</button>
   </div>
-  <p class="nota">Se guarda solo en este navegador y en este dispositivo; nada se envía a ningún sitio.</p>
+  <p class="nota">Se guarda solo en este navegador y en este dispositivo; las fotos no se envían a ningún sitio.</p>
   <details>
-    <summary>Copias de seguridad: qué puede perderse</summary>
-    <p class="nota">Todavía no hay copia de la biblioteca: «Exportar» no incluye estas lanas ni sus fotos, solo el color y el nombre de las que uses en el motivo. Se pierde si borras los datos del navegador o usas una ventana privada, y el navegador puede eliminarla si se queda sin espacio. Tampoco aparece en otro navegador, en otro dispositivo o si abres esta página desde otra dirección o carpeta. Conserva aparte las fotos originales: aquí se guarda una versión reducida.</p>
+    <summary>Copia de seguridad</summary>
+    <p class="nota">Guarda una copia de vez en cuando: el inventario se pierde si borras los datos del navegador, y no aparece en otros dispositivos. El archivo lleva todas tus lanas con sus fotos, y sirve para pasarlas al teléfono o al ordenador.</p>
+    <div class="grupo">
+      <button class="boton" id="copiar-lanas" type="button">Guardar copia</button>
+      <button class="boton" id="traer-lanas" type="button">Recuperar una copia</button>
+      <input id="archivo-lanas" type="file" accept=".json,application/json" hidden>
+    </div>
   </details>
   <p class="error" id="error-biblioteca" role="alert"></p>
   <button class="boton" id="reintentar" type="button" hidden>Reintentar</button>
@@ -928,6 +945,24 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
 <dialog id="ficha-lana" aria-labelledby="titulo-ficha">
   <form id="form-lana" class="lineas" novalidate>
     <h2 id="titulo-ficha">Nueva lana</h2>
+    <label class="apilado" for="l-foto">Foto de la lana <input id="l-foto" type="file" accept="image/*" aria-describedby="nota-foto error-foto"></label>
+    <p class="nota" id="nota-foto">Mejor con luz de día, sin flash y con un papel blanco al lado: sirve para corregir la luz.</p>
+    <div><p id="estado-foto" role="status"></p><p class="error" id="error-foto" role="alert"></p></div>
+    <div id="caja-foto" hidden>
+      <fieldset>
+        <legend class="solo-lector">Qué tocas en la foto</legend>
+        <div class="par">
+          <label><input type="radio" name="foto-modo" value="lana" autocomplete="off" checked><span>Tocar la lana</span></label>
+          <label><input type="radio" name="foto-modo" value="blanco" autocomplete="off"><span>Tocar el papel blanco</span></label>
+        </div>
+      </fieldset>
+      <div class="marco-foto"><img id="foto-previa" alt="Foto elegida para esta lana"><span id="marca-lana" hidden></span><span id="marca-blanco" hidden></span></div>
+      <div class="grupo">
+        <button class="boton" id="color-centro" type="button">Color del centro</button>
+        <button class="boton" id="quitar-foto" type="button">Quitar foto</button>
+      </div>
+      <p id="aviso-color" role="status"></p>
+    </div>
     <label class="linea" for="l-nombre">Nombre del color <input class="campo" id="l-nombre" type="text" autocomplete="off" required placeholder="Nombre o número" aria-describedby="error-lana"></label>
     <label class="linea" for="l-color">Color en el gráfico <input id="l-color" type="color"></label>
     <label class="linea" for="l-marca">Marca <input class="campo" id="l-marca" type="text" autocomplete="off" list="marcas-usadas"></label>
@@ -936,14 +971,11 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <label class="linea" for="l-tinte">Teñido <select class="campo" id="l-tinte"></select></label>
     <label class="linea" for="l-fibra">Fibra <select class="campo" id="l-fibra"></select></label>
     <label class="linea" for="l-grosor">Grosor <select class="campo" id="l-grosor"></select></label>
-    <label class="apilado" for="l-notas">Notas <textarea class="campo" id="l-notas" rows="2" placeholder="Metros, lote, dónde la compraste…"></textarea></label>
-    <label class="apilado" for="l-foto">Foto (opcional) <input id="l-foto" type="file" accept="image/*" aria-describedby="error-foto"></label>
-    <div class="grupo">
-      <img id="foto-previa" alt="Foto elegida para esta lana" hidden>
-      <button class="boton" id="quitar-foto" type="button" hidden>Quitar foto</button>
-    </div>
-    <p id="estado-foto" role="status"></p>
-    <p class="error" id="error-foto" role="alert"></p>
+    <label class="linea" for="l-gramos">Gramos que tengo <input class="campo" id="l-gramos" type="text" inputmode="decimal" autocomplete="off" aria-describedby="error-lana"></label>
+    <label class="linea" for="l-metros">Metros por ovillo <input class="campo" id="l-metros" type="text" inputmode="decimal" autocomplete="off" placeholder="En la etiqueta" aria-describedby="error-lana"></label>
+    <label class="linea" for="l-ovillo">Gramos por ovillo <input class="campo" id="l-ovillo" type="text" inputmode="decimal" autocomplete="off" placeholder="En la etiqueta" aria-describedby="error-lana"></label>
+    <label class="linea" for="l-enlace">Enlace para comprar <input class="campo" id="l-enlace" type="text" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="https://" aria-describedby="error-lana"></label>
+    <label class="apilado" for="l-notas">Notas <textarea class="campo" id="l-notas" rows="2" placeholder="Lote, composición…"></textarea></label>
     <p class="error" id="error-lana" role="alert"></p>
     <div class="grupo final">
       <button class="boton" id="cancelar-lana" type="button">Cancelar</button>
@@ -1570,6 +1602,20 @@ globalThis.Biblioteca = (() => {
     const lana = { marca: corto(o.marca), linea: corto(o.linea), nombre: corto(o.nombre), color: String(o.color).toLowerCase() };
     for (const campo of Object.keys(LISTAS)) lana[campo] = nombreDe(campo, o[campo]) ? o[campo] : '';
     lana.notas = texto(o.notas, LIMITES.notas);
+    const numeros = [['gramos', 0, 'Escribe los gramos que tienes con un número, o déjalo vacío.'], ['metros', 1, 'Escribe los metros por ovillo con un número, o déjalo vacío.'], ['ovillo', 1, 'Escribe los gramos por ovillo con un número, o déjalo vacío.']];
+    for (const [campo, min, error] of numeros) {
+      const t = String(o[campo] ?? '').trim().replace(',', '.'), n = Number(t);
+      if (t && !(/^\d+(\.\d+)?$/.test(t) && n >= min && n <= 100000)) return { ok: false, campo, error };
+      lana[campo] = t ? n : '';
+    }
+    lana.enlace = '';
+    const e = typeof o.enlace === 'string' ? o.enlace.trim() : '';
+    if (e) {
+      let u = null;
+      try { u = new URL(/^[a-z][a-z\d+.-]*:/i.test(e) ? e : 'https://' + e); } catch { /* se avisa abajo */ }
+      if (!u || !/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || u.href.length > 1000) return { ok: false, campo: 'enlace', error: 'Pega la dirección completa de la tienda, por ejemplo https://tienda.com/lana.' };
+      lana.enlace = u.href;
+    }
     if (!lana.nombre) return { ok: false, campo: 'nombre', error: 'Escribe el nombre o el número del color.' };
     if (!/^#[0-9a-f]{6}$/.test(lana.color)) return { ok: false, campo: 'color', error: 'Elige un color para la lana.' };
     return { ok: true, lana };
@@ -1602,6 +1648,47 @@ globalThis.Biblioteca = (() => {
     if (h < 165) return 'verde';
     if (h < 250) return 'azul';
     return h < 300 ? 'morado' : 'rosa';
+  }
+
+  // Color de un punto de la foto: media en luz lineal de un círculo, sin las sombras entre hebras ni los brillos.
+  const aLuz = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const deLuz = (v) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
+  function luzEn(img, x, y) {
+    const r = Math.max(2, Math.round(Math.min(img.width, img.height) * 0.04)), cx = Math.round(x * (img.width - 1)), cy = Math.round(y * (img.height - 1)), p = [];
+    for (let j = Math.max(0, cy - r); j <= Math.min(img.height - 1, cy + r); j++) {
+      for (let i = Math.max(0, cx - r); i <= Math.min(img.width - 1, cx + r); i++) {
+        if ((i - cx) ** 2 + (j - cy) ** 2 > r * r) continue;
+        const k = (j * img.width + i) * 4, c = [0, 1, 2].map((n) => aLuz(img.data[k + n]));
+        p.push([0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], c]);
+      }
+    }
+    p.sort((a, b) => a[0] - b[0]);
+    const centro = p.slice(Math.floor(p.length * 0.25), Math.max(1, Math.ceil(p.length * 0.9)));
+    return [0, 1, 2].map((n) => centro.reduce((t, [, c]) => t + c[n], 0) / centro.length);
+  }
+  // Con un papel blanco en la foto se corrige la luz: se supone que el papel refleja el 90 %.
+  const colorDeLuz = (luz, blanco) => '#' + luz.map((v, i) => deLuz(Math.min(1, blanco ? (v / blanco[i]) * 0.9 : v)).toString(16).padStart(2, '0')).join('');
+  function fallaBlanco(b) {
+    if (Math.min(...b) > 0.97) return 'Ahí la foto está quemada y no sirve de referencia. Repite la foto con menos luz directa.';
+    if (Math.max(...b) < 0.12) return 'Ahí está demasiado oscuro para ser un papel blanco. Toca una zona más clara del papel.';
+    if (Math.min(...b) / Math.max(...b) < 0.3) return 'Eso no parece un papel blanco. Toca el papel, no la lana.';
+    return '';
+  }
+
+  // Copia del inventario: las fotos van dentro, en base64.
+  const aTexto = (datos) => { const b = new Uint8Array(datos); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); };
+  const exportar = (lista) => JSON.stringify({ formato: 'trazo-lanas', version: 1, lanas: lista.map((l) => ({ ...l, foto: l.foto ? { tipo: l.foto.tipo, base64: aTexto(l.foto.datos) } : null })) });
+  function importar(texto) {
+    let o;
+    try { o = JSON.parse(texto); } catch { return { ok: false, error: 'Ese archivo no es una copia del inventario.' }; }
+    if (o?.formato !== 'trazo-lanas' || !Array.isArray(o.lanas)) return { ok: false, error: 'Ese archivo no es una copia del inventario.' };
+    if (o.version !== 1) return { ok: false, error: 'Esa copia se hizo con una versión más nueva de la página.' };
+    const lanas = o.lanas.map((l) => {
+      let foto = null;
+      try { if (l?.foto) foto = { tipo: l.foto.tipo, datos: Uint8Array.from(atob(l.foto.base64), (c) => c.charCodeAt(0)).buffer }; } catch { /* foto dañada: se conserva la lana */ }
+      return recuperarLana(l && { ...l, foto });
+    }).filter(Boolean);
+    return { ok: true, lanas, ilegibles: o.lanas.length - lanas.length };
   }
 
   const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1680,11 +1767,11 @@ globalThis.Biblioteca = (() => {
   }
   function explicar(e) {
     if (e?.name === 'QuotaExceededError') return 'No queda espacio en este navegador. Prueba con lanas sin foto o libera espacio.';
-    if (e?.name === 'NotSupportedError' || e?.name === 'SecurityError') return 'Este navegador, o su modo privado, no permite guardar la biblioteca. El resto del editor funciona igual.';
-    return `El navegador ha devuelto un error al usar la biblioteca (${e?.name ?? 'desconocido'}).`;
+    if (e?.name === 'NotSupportedError' || e?.name === 'SecurityError') return 'Este navegador, o su modo privado, no permite guardar el inventario. El resto del editor funciona igual.';
+    return `El navegador ha devuelto un error al usar el inventario (${e?.name ?? 'desconocido'}).`;
   }
 
-  return { LIMITES, SIN_INDICAR, TINTES, FIBRAS, GROSORES, FAMILIAS, nombreDe, leerLana, recuperarLana, familia, claveMarca, marcas, filtrar, ordenar, etiqueta, crearAlmacen, explicar };
+  return { LIMITES, SIN_INDICAR, TINTES, FIBRAS, GROSORES, FAMILIAS, nombreDe, leerLana, recuperarLana, familia, claveMarca, marcas, filtrar, ordenar, etiqueta, crearAlmacen, explicar, luzEn, colorDeLuz, fallaBlanco, exportar, importar };
 })();
 </script>
 
@@ -4199,13 +4286,14 @@ globalThis.Hilos = (() => {
 
   /* ---------- Biblioteca de lanas ---------- */
   const B = globalThis.Biblioteca;
-  const CAMPOS = ['nombre', 'color', 'marca', 'linea', 'tinte', 'fibra', 'grosor', 'notas'];
+  const CAMPOS = ['nombre', 'color', 'marca', 'linea', 'tinte', 'fibra', 'grosor', 'gramos', 'metros', 'ovillo', 'enlace', 'notas'];
   const FILTROS = { texto: 'buscar-lana', marca: 'f-marca', familia: 'f-familia', tinte: 'f-tinte', fibra: 'f-fibra', grosor: 'f-grosor' };
   let idb;
   try { idb = window.indexedDB; } catch { /* acceso denegado: se explica al abrir */ }
   const tienda = B.crearAlmacen(idb);
   let lista = null;               // null mientras no se haya podido leer
   let borrador = null;            // lana abierta en la ficha: { id, creada, foto, original, url }
+  let pixeles = null, blanco = null, puntoLana = null;   // de la foto abierta en la ficha
   let cargaFoto = null, turnoFoto = 0, enviando = false;
   const urls = new Map();         // id de lana → dirección temporal de su foto
 
@@ -4221,7 +4309,7 @@ globalThis.Hilos = (() => {
   function soltarFotos() { urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); }
 
   async function cargarBiblioteca() {
-    if (!lista) $('cuenta-estante').textContent = 'Abriendo la biblioteca…';
+    if (!lista) $('cuenta-estante').textContent = 'Abriendo el inventario…';
     try {
       const r = await tienda.listar();
       lista = r.lanas;
@@ -4229,7 +4317,7 @@ globalThis.Hilos = (() => {
         ? `${r.ilegibles === 1 ? 'Hay 1 lana que no se puede leer' : `Hay ${r.ilegibles} lanas que no se pueden leer`}. No se ha borrado nada.` : '';
       $('reintentar').hidden = true;
     } catch (e) {
-      $('error-biblioteca').textContent = 'No se ha podido abrir la biblioteca. ' + B.explicar(e);
+      $('error-biblioteca').textContent = 'No se ha podido abrir el inventario. ' + B.explicar(e);
       $('reintentar').hidden = false;
       if (!lista) $('cuenta-estante').textContent = '';
     }
@@ -4248,13 +4336,21 @@ globalThis.Hilos = (() => {
     const filtros = Object.fromEntries(Object.entries(FILTROS).map(([k, id]) => [k, $(id).value]));
     const vistas = B.ordenar(B.filtrar(lista, filtros), $('orden-lanas').value);
     const n = lista.length, total = `${n} ${n === 1 ? 'lana' : 'lanas'}`;
-    $('cuenta-estante').textContent = !n ? 'La biblioteca está vacía. Pulsa «Nueva lana» para añadir la primera.'
+    $('cuenta-estante').textContent = !n ? 'Tu inventario está vacío. Pulsa «Nueva lana» para añadir la primera.'
       : !vistas.length ? `Ninguna de tus ${total} coincide con los filtros.`
         : vistas.length === n ? total : `${vistas.length} de ${total}`;
+    const peso = vistas.reduce((t, l) => t + (l.gramos || 0), 0);
+    if (peso) $('cuenta-estante').textContent += `, ${redondo(peso)} g en total`;
+    resumirInventario();
     inactivo('limpiar-filtros', !Object.values(filtros).some(Boolean));
     $('estante').replaceChildren(...vistas.map(fichaDe));
   }
 
+  function resumirInventario() {
+    if (!lista?.length) { $('resumen-inventario').textContent = 'Haz una foto a cada lana, toma su color y apunta cuánto te queda.'; return; }
+    const peso = lista.reduce((t, l) => t + (l.gramos || 0), 0);
+    $('resumen-inventario').textContent = `${lista.length} ${lista.length === 1 ? 'lana' : 'lanas'}${peso ? `, ${redondo(peso)} g` : ''}. Elige con cuáles quieres calcular.`;
+  }
   // Sin foto, un trozo tejido con su color.
   function trozoTejido(color) {
     const c = document.createElement('canvas');
@@ -4278,15 +4374,24 @@ globalThis.Hilos = (() => {
     const titulo = crear('strong'), punto = crear('span', 'punto');
     punto.style.background = l.color;
     titulo.append(punto, crear('span', '', l.nombre));
-    texto.append(titulo, ...[[l.marca, l.linea].filter(Boolean).join(', '), ...['tinte', 'fibra', 'grosor'].map((c) => B.nombreDe(c, l[c])), l.notas]
+    const etiquetaLana = l.metros && l.ovillo ? `${conComa(l.metros)} m en ${conComa(l.ovillo)} g` : '', tengo = l.gramos === '' ? '' : !l.gramos ? 'No me queda' : `Tengo ${conComa(l.gramos)} g${etiquetaLana ? `, unos ${redondo((l.gramos * l.metros) / l.ovillo)} m` : ''}`;
+    texto.append(titulo, ...[tengo, [l.marca, l.linea].filter(Boolean).join(', '), ...['tinte', 'fibra', 'grosor'].map((c) => B.nombreDe(c, l[c])), etiquetaLana, l.notas]
       .filter(Boolean).map((t) => crear('span', 'dato', t)));
 
-    for (const [verbo, fn] of [['Usar', usarLana], ['Editar', abrirFicha], ['Borrar', borrarLana]]) {
+    for (const [verbo, fn] of [[enHilos() ? 'Añadir' : 'Usar', enHilos() ? sumarLana : usarLana], ['Editar', abrirFicha], ['Borrar', borrarLana]]) {
       const b = crear('button', 'boton', verbo);
       b.type = 'button';
       b.setAttribute('aria-label', `${verbo} ${nombre}`);
       b.addEventListener('click', () => fn(l));
       acciones.append(b);
+    }
+    // Sin enlace propio, una búsqueda con la marca y el color; solo sale de la página si se pulsa.
+    if (l.enlace || l.marca) {
+      const a = crear('a', 'boton', l.enlace ? 'Comprar' : 'Buscar tienda');
+      a.href = l.enlace || 'https://www.google.com/search?q=' + encodeURIComponent(['comprar', l.marca, l.linea, l.nombre].filter(Boolean).join(' '));
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', `${a.textContent} ${nombre}, se abre en otra pestaña`);
+      acciones.append(a);
     }
     li.append(muestra, texto, acciones);
     return li;
@@ -4308,10 +4413,22 @@ globalThis.Hilos = (() => {
     activo = i;
     mostrarPaleta();
     mostrarDestinos(destino);
-    $('estado-biblioteca').textContent = `${B.etiqueta(l)} es ahora el color ${letra(i)} del motivo. Al cerrar la biblioteca puedes deshacerlo.`;
+    $('estado-biblioteca').textContent = `${B.etiqueta(l)} es ahora el color ${letra(i)} del motivo. Al cerrar el inventario puedes deshacerlo.`;
+  }
+  // Pasa la lana al cálculo de «Mis hilos», con lo que queda y los datos de la etiqueta.
+  const EJEMPLO_HILOS = () => JSON.stringify([lanaNueva('Roja', '#a94f45', '100'), lanaNueva('Azul', '#4d6480', '100'), lanaNueva('Verde', '#74836a', '150')]);
+  function sumarLana(l) {
+    const nombre = B.etiqueta(l), dato = (v) => (v === '' ? '' : conComa(v));
+    const nueva = { nombre, color: l.color, gramos: dato(l.gramos), m: l.metros && l.ovillo ? dato(l.metros) : '', g: l.metros && l.ovillo ? dato(l.ovillo) : '' };
+    const base = JSON.stringify(misHilos.lanas) === EJEMPLO_HILOS() ? [] : misHilos.lanas, i = base.findIndex((x) => x.nombre === nombre && x.color === l.color);
+    if (i < 0 && base.length >= 8) { $('estado-biblioteca').textContent = 'El cálculo admite 8 hilos. Quita alguno antes de añadir otro.'; return; }
+    misHilos.lanas = i < 0 ? [...base, nueva] : base.map((x, k) => (k === i ? nueva : x));
+    mostrarHilos(); calcularHilos();
+    const falta = [!nueva.gramos && 'los gramos que tienes', !nueva.m && 'los metros y gramos por ovillo'].filter(Boolean).join(' y ');
+    $('estado-biblioteca').textContent = `${nombre} ${i < 0 ? 'está en el cálculo' : 'se ha actualizado en el cálculo'}.${falta ? ` Faltan ${falta}: complétalos en «Tus hilos».` : ''}`;
   }
   async function borrarLana(l) {
-    if (!(await preguntar(`¿Borrar «${B.etiqueta(l)}»?`, `Se borrará de tu biblioteca${l.foto ? ', con su foto' : ''}. No se puede deshacer. Los motivos que ya usan su color no cambian.`, 'Borrar lana'))) return;
+    if (!(await preguntar(`¿Borrar «${B.etiqueta(l)}»?`, `Se borrará de tu inventario${l.foto ? ', con su foto' : ''}. No se puede deshacer. Los motivos que ya usan su color no cambian.`, 'Borrar lana'))) return;
     try { await tienda.borrar(l.id); } catch (e) {
       $('error-biblioteca').textContent = 'No se ha borrado la lana. ' + B.explicar(e);
       return;
@@ -4327,12 +4444,46 @@ globalThis.Hilos = (() => {
     if (borrador.url) URL.revokeObjectURL(borrador.url);
     borrador.url = borrador.foto ? urlDe(borrador.foto) : null;
     if (borrador.url) $('foto-previa').src = borrador.url; else $('foto-previa').removeAttribute('src');
-    $('foto-previa').hidden = $('quitar-foto').hidden = !borrador.foto;
+    $('caja-foto').hidden = !borrador.foto;
+    pixeles = blanco = puntoLana = null;
+    $('marca-lana').hidden = $('marca-blanco').hidden = true;
+    $('aviso-color').textContent = '';
+    document.querySelector('[name=foto-modo][value=lana]').checked = true;
+  }
+  async function leerPixeles() {
+    if (pixeles) return true;
+    const b = borrador, foto = b?.foto;
+    if (!foto) return false;
+    try {
+      const img = await createImageBitmap(new Blob([foto.datos], { type: foto.tipo })), c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      img.close();
+      if (borrador !== b || b.foto !== foto) return false;
+      pixeles = g.getImageData(0, 0, c.width, c.height);
+      return true;
+    } catch { if (borrador === b) $('error-foto').textContent = 'No se ha podido leer el color de la foto. Elígelo a mano.'; return false; }
+  }
+  function marcar(id, x, y) { const e = $(id); e.hidden = false; e.style.left = x * 100 + '%'; e.style.top = y * 100 + '%'; }
+  async function tocarFoto(x, y, modo) {
+    if (!(await leerPixeles())) return;
+    if (modo === 'blanco') {
+      const b = B.luzEn(pixeles, x, y), falla = B.fallaBlanco(b);
+      if (falla) { $('aviso-color').textContent = falla; return; }
+      blanco = b;
+      marcar('marca-blanco', x, y);
+      document.querySelector('[name=foto-modo][value=lana]').checked = true;
+      if (!puntoLana) { $('aviso-color').textContent = 'Luz corregida. Ahora toca la lana.'; return; }
+    } else { puntoLana = [x, y]; marcar('marca-lana', x, y); }
+    const color = B.colorDeLuz(B.luzEn(pixeles, ...puntoLana), blanco);
+    $('l-color').value = color;
+    $('aviso-color').textContent = `Color tomado: ${color}${blanco ? ', con la luz corregida' : ''}. ${blanco ? 'Compáralo con la lana; puedes ajustarlo en «Color en el gráfico».' : 'Si hay un papel blanco en la foto, márcalo para corregir la luz.'}`;
   }
   function abrirFicha(l = null) {
     $('titulo-ficha').textContent = l ? 'Editar lana' : 'Nueva lana';
-    for (const c of CAMPOS) { $('l-' + c).value = l?.[c] ?? (c === 'color' ? vivo.paleta[activo] : ''); $('l-' + c).removeAttribute('aria-invalid'); }
-    borrador = { id: l?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`, creada: l?.creada ?? Date.now(), foto: l?.foto ?? null, fotoInicial: l?.foto ?? null, original: JSON.stringify(leerFicha()), url: null };
+    for (const c of CAMPOS) { $('l-' + c).value = l?.[c] ?? (c === 'color' ? vivo.paleta[activo] : ''); if (typeof l?.[c] === 'number') $('l-' + c).value = conComa(l[c]); $('l-' + c).removeAttribute('aria-invalid'); }
+    borrador = { id: l?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`, creada: l?.creada ?? Date.now(), nueva: !l, foto: l?.foto ?? null, fotoInicial: l?.foto ?? null, original: JSON.stringify(leerFicha()), url: null };
     $('l-foto').value = '';
     for (const id of ['error-lana', 'error-foto', 'estado-foto', 'estado-biblioteca']) $(id).textContent = '';
     mostrarFoto();
@@ -4378,7 +4529,10 @@ globalThis.Hilos = (() => {
     let bien = true;
     try {
       const foto = await reducirFoto(f);
-      if (turno === turnoFoto) { borrador.foto = foto; mostrarFoto(); }
+      if (turno === turnoFoto) {
+        borrador.foto = foto; mostrarFoto();
+        if (borrador.nueva) await tocarFoto(0.5, 0.5, 'lana'); else $('aviso-color').textContent = 'El color no ha cambiado. Toca la foto para tomarlo de aquí.';
+      }
     } catch (e) {
       bien = false;
       if (turno === turnoFoto) $('error-foto').textContent = `${e.aviso ?? 'No se ha podido preparar la foto.'}${borrador.foto ? ' Se mantiene la foto anterior.' : ''}`;
@@ -4409,12 +4563,46 @@ globalThis.Hilos = (() => {
     } finally { enviando = false; }
   }
 
-  $('abrir-biblioteca').addEventListener('click', () => {
+  function abrirBiblioteca() {
     confirmarCambio();
     $('estado-biblioteca').textContent = '';
+    $('usar-en').closest('label').hidden = $('nota-usar').hidden = enHilos();
     mostrarDestinos(String(activo));
     $('biblioteca').showModal();
+    $('biblioteca').scrollTop = 0;
     return cargarBiblioteca();
+  }
+  for (const id of ['abrir-biblioteca', 'abrir-inventario']) $(id).addEventListener('click', abrirBiblioteca);
+  $('foto-previa').addEventListener('click', (e) => {
+    const r = $('foto-previa').getBoundingClientRect(), entre = (v) => Math.max(0, Math.min(1, v));
+    return tocarFoto(entre((e.clientX - r.left) / r.width), entre((e.clientY - r.top) / r.height), document.querySelector('[name=foto-modo]:checked').value);
+  });
+  const contarInventario = () => { if (enHilos() && !lista) tienda.listar().then((r) => { lista ??= r.lanas; resumirInventario(); }).catch(() => {}); };
+  for (const r of document.getElementsByName('seccion')) r.addEventListener('change', () => setTimeout(contarInventario));
+  setTimeout(contarInventario);
+  $('color-centro').addEventListener('click', () => tocarFoto(0.5, 0.5, 'lana'));
+  $('copiar-lanas').addEventListener('click', () => {
+    if (!lista?.length) { $('estado-biblioteca').textContent = 'Todavía no hay lanas que copiar.'; return; }
+    const url = URL.createObjectURL(new Blob([B.exportar(lista)], { type: 'application/json' })), a = document.createElement('a');
+    a.href = url; a.download = `mis-lanas-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    $('estado-biblioteca').textContent = `Copia con ${lista.length} ${lista.length === 1 ? 'lana' : 'lanas'} enviada a las descargas.`;
+  });
+  $('traer-lanas').addEventListener('click', () => $('archivo-lanas').click());
+  $('archivo-lanas').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = B.importar(await f.text());
+    e.target.value = '';
+    $('error-biblioteca').textContent = r.ok ? '' : r.error;
+    if (!r.ok || !lista) return;
+    const repetidas = r.lanas.filter((l) => lista.some((x) => x.id === l.id)).length;
+    if (repetidas && !(await preguntar('¿Recuperar la copia?', `${repetidas === 1 ? '1 lana ya está' : `${repetidas} lanas ya están`} en tu inventario: se cambiarán por las de la copia. Las demás no se tocan.`, 'Recuperar'))) return;
+    let hechas = 0, fallo = '';
+    try { for (const l of r.lanas) { await tienda.guardar(l); hechas++; } } catch (x) { fallo = ' ' + B.explicar(x); }
+    await cargarBiblioteca();
+    $('estado-biblioteca').textContent = `Recuperadas ${hechas} de ${r.lanas.length + r.ilegibles} lanas.${fallo}`;
   });
   $('cerrar-biblioteca').addEventListener('click', () => $('biblioteca').close());
   $('biblioteca').addEventListener('close', () => { $('estante').replaceChildren(); soltarFotos(); });
@@ -4445,6 +4633,7 @@ globalThis.Hilos = (() => {
   });
   for (const c of ['nombre', 'marca', 'linea']) $('l-' + c).maxLength = B.LIMITES.texto;
   $('l-notas').maxLength = B.LIMITES.notas;
+  $('l-enlace').maxLength = 1000;
   for (const [c, valores] of [['tinte', B.TINTES], ['fibra', B.FIBRAS], ['grosor', B.GROSORES]]) {
     opciones($('l-' + c), [['', 'Sin indicar'], ...valores], '');
     opciones($('f-' + c), [['', 'Todos'], ...valores, [B.SIN_INDICAR, 'Sin indicar']], '');
