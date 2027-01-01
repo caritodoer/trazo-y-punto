@@ -295,6 +295,25 @@ dialog.ancho { width: min(56rem, calc(100vw - 1.5rem)); }
   #d-ver .cabecera .discreto { padding-inline: .45rem; }
 }
 
+/* Medidas típicas */
+#talla-aviso:empty { display: none; }
+#ver-tallas { margin-top: .5rem; }
+#d-tallas .par { flex-wrap: wrap; gap: 0 1.25rem; }
+#d-tallas p { margin: .75rem 0; max-width: 70ch; }
+#tallas-aviso { border-left: 2px solid var(--aviso); padding-left: .9rem; }
+#tallas-tabla table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+#tallas-tabla th { font-weight: 400; text-align: left; }
+#tallas-tabla :is(td, th) { padding: .35rem .5rem .35rem 0; vertical-align: middle; border-bottom: 1px solid var(--linea); }
+#tallas-tabla thead th { color: var(--tinta-suave); font-size: .875rem; }
+#tallas-tabla :is(td, thead th:not(:first-child)) { text-align: right; }
+#tallas-tabla .grupo-talla { font-weight: 500; padding-top: 1.5rem; }
+#tallas-tabla .dato { display: block; }
+#tallas-tabla td:last-child { padding-right: 0; width: 1%; }
+#tallas-tabla .boton { padding-inline: .6rem; color: var(--tinta); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+
+#tallas-tabla th[scope=row] { overflow-wrap: anywhere; }
+@media (max-width: 480px) { #tallas-tabla .boton { padding-inline: .2rem; } #tallas-tabla :is(td, th) { padding-right: .4rem; } #tallas-tabla thead th { font-size: .8125rem; } }
+
 /* Pasos */
 .titulo-paso { margin: 0 0 -1rem; }
 .mesa { margin-top: 0; }
@@ -559,6 +578,8 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
         <svg id="esquema-dibujo" viewBox="0 0 340 246" role="img"></svg>
         <ul id="esquema-lista"></ul>
       </figure>
+      <button class="boton" id="ver-tallas" type="button" aria-haspopup="dialog">Ver medidas típicas</button>
+      <p class="nota" id="talla-aviso" role="status"></p>
       <div class="objetivo">
         <label class="apilado" for="obj-ancho"><span id="l-obj-ancho">Ancho (cm)</span> <input class="campo" id="obj-ancho" inputmode="decimal" autocomplete="off" aria-describedby="error-objetivo plan"></label>
         <label class="apilado" for="obj-alto"><span id="l-obj-alto">Alto (cm)</span> <input class="campo" id="obj-alto" inputmode="decimal" autocomplete="off" aria-describedby="error-objetivo plan"></label>
@@ -989,6 +1010,7 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
   <details class="banda" id="a-muestra"><summary><h3>Cómo hacer la muestra</h3></summary><div id="ayuda-muestra"></div></details>
   <details class="banda" id="a-cuenta"><summary><h3>Qué tener en cuenta</h3></summary>
     <div id="ayuda-cuenta"></div>
+    <p><button class="boton" id="ayuda-tallas" type="button" aria-haspopup="dialog">Ver medidas típicas</button></p>
     <p class="nota">Las medidas son una estimación. Mide la pieza cuando lleves unos centímetros y corrige si hace falta.</p>
   </details>
   <details class="banda" id="a-hilos"><summary><h3>Tengo hilos y no sé qué hacer</h3></summary>
@@ -999,6 +1021,27 @@ h1 { animation: llegar 1.6s cubic-bezier(.22, .7, .25, 1) backwards; }
     <p>Todo se guarda solo en este navegador. La lista está arriba, en «Mis diseños»: ahí puedes leer cada patrón, editarlo, duplicarlo o eliminarlo. «Deshacer» va paso a paso e «Historial» te deja volver a cualquier momento.</p>
     <p>Para pasarlo a otro dispositivo o tener una copia segura, usa «Descargar una copia», en el paso 5.</p>
   </details>
+</dialog>
+
+<dialog id="d-tallas" class="ancho" aria-labelledby="t-tallas">
+  <div class="cabecera">
+    <h2 id="t-tallas">Medidas típicas</h2>
+    <button class="boton discreto" id="cerrar-tallas" type="button">Cerrar</button>
+  </div>
+  <p class="nota">Una referencia para cuando no puedes medir. Si puedes, mide a la persona o una prenda que le quede bien.</p>
+  <fieldset>
+    <legend class="solo-lector">Tipo de pieza</legend>
+    <div class="par">
+      <label><input type="radio" name="talla-de" value="sueter" autocomplete="off" checked><span>Suéter</span></label>
+      <label><input type="radio" name="talla-de" value="gorro" autocomplete="off"><span>Gorros</span></label>
+      <label><input type="radio" name="talla-de" value="mantas" autocomplete="off"><span>Mantas y casa</span></label>
+      <label><input type="radio" name="talla-de" value="bufandas" autocomplete="off"><span>Bufandas y chales</span></label>
+    </div>
+  </fieldset>
+  <p class="nota" id="tallas-nota"></p>
+  <p id="tallas-aviso"></p>
+  <div id="tallas-tabla"></div>
+  <p class="nota" id="tallas-pie"></p>
 </dialog>
 
 <dialog id="d-secuencias" class="ancho" aria-labelledby="t-secuencias">
@@ -2436,7 +2479,7 @@ globalThis.Hilos = (() => {
     $('rep-horizontal').value = d.repeticion.horizontal;
     $('rep-vertical').value = d.repeticion.vertical;
     $('cuello').value = d.forma === 'canesu' && cuelloEnCm(d) ? conComa(cuelloEnCm(d)) : '';
-    $('cuerpo-aviso').textContent = $('error-cuerpo').textContent = '';
+    $('cuerpo-aviso').textContent = $('talla-aviso').textContent = $('error-cuerpo').textContent = '';
     $('cuello').removeAttribute('aria-invalid');
     $('vuelta').value = d.vuelta;
     $('vuelta').removeAttribute('aria-invalid');
@@ -2961,7 +3004,6 @@ globalThis.Hilos = (() => {
     $(id).addEventListener('focus', () => { $('esquema').dataset.foco = l; });
     $(id).addEventListener('blur', () => { delete $('esquema').dataset.foco; });
   }
-  // Del cuerpo a la prenda: 8 cm de holgura en el pecho y 4 en cada brazo; bajo las axilas, cuerpo y mangas comparten puntos.
   $('usar-cuerpo').addEventListener('click', () => {
     const [pecho, brazo] = ['c-pecho', 'c-brazo'].map((id) => Number($(id).value.trim().replace(',', '.')));
     const mal = !(pecho >= 40 && pecho <= 200) ? ['c-pecho', 'Escribe el contorno del pecho, de 40 a 200 cm.'] : !(brazo >= 10 && brazo <= 80) ? ['c-brazo', 'Escribe el contorno del brazo, de 10 a 80 cm.'] : null;
@@ -2969,9 +3011,9 @@ globalThis.Hilos = (() => {
     $('error-cuerpo').textContent = mal ? mal[1] : '';
     if (mal) { $(mal[0]).focus(); return; }
     confirmarCambio();
-    const prenda = pecho + 8, ancho = Math.round(prenda * 0.81 + 2 * (brazo + 4)), alto = Math.round(prenda * 0.21), cuello = Math.round(Math.max(44, Math.min(52, prenda / 2)));
+    const { ancho, alto, cuello, holgura } = canesuPara(pecho, brazo);
     registrarMedidas(conCuello({ ...vivo, objetivo: { ancho, alto } }, Math.max(ancho * 0.2, Math.min(ancho * 0.9, cuello))));
-    $('cuerpo-aviso').textContent = `Listo: A ${ancho} cm, B ${alto} cm y C ${cuello} cm, con 8 cm de holgura en el pecho. Puedes cambiarlos arriba.`;
+    $('cuerpo-aviso').textContent = `Listo: A ${ancho} cm, B ${alto} cm y C ${cuello} cm, con ${holgura} cm de holgura en el pecho. Puedes cambiarlos arriba.`;
   });
   $('grosor-trama').replaceChildren(new Option('Igual que la urdimbre', ''), ...globalThis.Biblioteca.GROSORES.map(([v, t]) => new Option(t, v)));
   $('grosor').replaceChildren(new Option('Sin elegir', ''), ...globalThis.Biblioteca.GROSORES.map(([v, t]) => new Option(t, v)));
@@ -3501,24 +3543,117 @@ globalThis.Hilos = (() => {
     ],
   };
   const CON_NOTA = { agujas: 'Una celda del gráfico es un punto.', crochet: 'Una celda del gráfico es un punto bajo. Los demás puntos de crochet todavía no se pueden dibujar.', telar: 'Para bastidor cuadrado o rectangular y telar de peine o lizos. Los chales en bastidor triangular están en «Mis hilos».' };
+  function empezarPieza(nombre, o, tecnica) {
+    const n = M.crearDiseno({ ...vivo, forma: 'rectangulo', cuello: 45, gajos: 1, vuelta: 0, cortes: null, ...o, repeticion: { horizontal: 1, vertical: 1 }, tecnica, tela: null, objetivo: o.objetivo ?? null });
+    if (tecnica === vivo.tecnica) n.muestra = vivo.muestra;   // la muestra de otra técnica no sirve
+    if (o.vuelta) n.celdas = n.celdas.map((_, i) => (Math.floor(i / n.columnas) >= n.filas - 2 * o.vuelta ? 1 : 0));   // el borde, en el color B
+    $('d-piezas').close();
+    ir('dibujar');
+    abrirNuevo({ ...conAjuste(n), descripcion: '' }, nombre);
+    $('paso-lana').open = $('paso-medidas').open = true;   // lo siguiente es la lana
+    $('paso-lana').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('voz').textContent = `${nombre}. Ahora elige la lana, en el paso 2.`;
+  }
   function botonPieza([nombre, texto, o], tecnica) {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
     b.type = 'button'; s.className = 'dato'; s.textContent = texto;
     b.append(nombre, s);
-    b.addEventListener('click', () => {
-      const n = M.crearDiseno({ ...vivo, forma: 'rectangulo', cuello: 45, gajos: 1, vuelta: 0, cortes: null, ...o, repeticion: { horizontal: 1, vertical: 1 }, tecnica, tela: null, objetivo: o.objetivo ?? null });
-      if (tecnica === vivo.tecnica) n.muestra = vivo.muestra;   // la muestra de otra técnica no sirve
-      if (o.vuelta) n.celdas = n.celdas.map((_, i) => (Math.floor(i / n.columnas) >= n.filas - 2 * o.vuelta ? 1 : 0));   // el borde, en el color B
-      $('d-piezas').close();
-      ir('dibujar');
-      abrirNuevo({ ...conAjuste(n), descripcion: '' }, nombre);
-      $('paso-lana').open = $('paso-medidas').open = true;   // lo siguiente es la lana
-      $('paso-lana').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      $('voz').textContent = `${nombre}. Ahora elige la lana, en el paso 2.`;
-    });
+    b.addEventListener('click', () => empezarPieza(nombre, o, tecnica));
     li.append(b);
     return li;
   }
+  /* ---------- Medidas típicas ---------- */
+  // Del cuerpo al canesú. Holgura de 8 cm en el pecho y 4 en cada brazo; en tallas pequeñas, 5 y 3.
+  // Bajo las axilas, cuerpo y mangas comparten puntos: por eso no se suma todo.
+  function canesuPara(pecho, brazo, sisa) {
+    const chica = pecho < 75, holgura = chica ? 5 : 8, prenda = pecho + holgura;
+    return { ancho: Math.round(prenda * 0.81 + 2 * (brazo + (chica ? 3 : 4))), alto: Math.round(sisa ? sisa + (chica ? 2 : 3) : prenda * 0.21), cuello: Math.round(Math.max(36, Math.min(52, 20 + prenda * 0.32))), holgura };
+  }
+  // Cuerpo: tallas del Craft Yarn Council. [nombre, pecho, brazo, sisa]; un par de números es un intervalo.
+  const CUERPOS = [
+    ['Bebés', [['3 meses', 40.5, 14, 8.5], ['6 meses', 43, 15.5, 9], ['12 meses', 45.5, 16.5, 9.5], ['18 meses', 48, 17.5, 10], ['24 meses', 50.5, 19, 10.5]]],
+    ['Niñas y niños', [['Talla 2', 53, 17.5, 10.5], ['Talla 4', 58.5, 19, 12], ['Talla 6', 63.5, 20.5, 12.5], ['Talla 8', 67, 21.5, 14], ['Talla 10', 71, 22, 15.5]]],
+    ['Adolescentes', [['Talla 12', 76, 23, 16.5], ['Talla 14', 80, 23.5, 17.5], ['Talla 16', 82.5, 24, 19]]],
+    ['Mujer', [['XS', [71, 76], 25, 16], ['S', [81, 86], 26, 17], ['M', [91.5, 96.5], 28, 18.25], ['L', [101.5, 106.5], 30.5, 19.75], ['XL', [111.5, 117], 34.5, 21], ['2XL', [122, 127], 39.5, 22.25]]],
+    ['Hombre', [['S', [86, 91.5], 30.5, 22.25], ['M', [96.5, 101.5], 33, 23.5], ['L', [106.5, 111.5], 38, 24.75], ['XL', [116.5, 122], 39.5, 25.75]]],
+  ];
+  const medio = (v) => (Array.isArray(v) ? (v[0] + v[1]) / 2 : v), tramoCm = (v) => (Array.isArray(v) ? `${conComa(v[0])} a ${conComa(v[1])}` : conComa(v));
+  const TALLAS_TIPICAS = {
+    sueter: { nombre: 'Canesú de suéter', columnas: ['A', 'B', 'C'], forma: 'canesu',
+      nota: 'Debajo de cada talla tienes las medidas del cuerpo. A, B y C son las del canesú, ya con holgura, y coinciden con las letras del dibujo: contorno abajo, alto y cuello.',
+      pie: 'Medidas del cuerpo: Craft Yarn Council. A, B y C las calcula esta página a partir de ellas.',
+      grupos: CUERPOS.map(([g, l]) => [g, l.map(([n, pecho, brazo, sisa]) => { const c = canesuPara(medio(pecho), brazo, sisa); return [n, `Pecho ${tramoCm(pecho)}, brazo ${conComa(brazo)}`, [c.ancho, c.alto, c.cuello]]; })]) },
+    gorro: { nombre: 'Gorros', columnas: ['A', 'B'], forma: 'gorro',
+      nota: 'A es el contorno del gorro, ya más pequeño que la cabeza para que se sujete. B es el alto con el borde doblado.',
+      pie: 'Cabeza: valores aproximados por edad, comparando tablas de la OMS hasta los 5 años y del Craft Yarn Council en adultos. El alto es orientativo.',
+      grupos: [['Bebés', [['Recién nacido', 'Cabeza 33 a 36', [33, 13]], ['3 a 6 meses', 'Cabeza 40 a 43', [39, 15]], ['6 a 12 meses', 'Cabeza 43 a 46', [42, 16]]]],
+        ['Niñas, niños y adolescentes', [['1 a 3 años', 'Cabeza 46 a 50', [45, 18]], ['4 a 10 años', 'Cabeza 49 a 52', [47, 20]], ['Adolescente', 'Cabeza 52 a 56', [50, 21]]]],
+        ['Personas adultas', [['Mujer', 'Cabeza 53 a 58', [52, 22]], ['Hombre', 'Cabeza 56 a 61', [55, 23]]]]] },
+    mantas: { nombre: 'Mantas y casa', columnas: ['Ancho', 'Largo'], forma: 'rectangulo',
+      nota: 'No hay una norma oficial: son los tamaños más habituales. Si es para una cuna, mide el colchón.',
+      aviso: 'Antes de los 12 meses, el bebé no debe dormir con mantas sueltas en la cuna. Úsala con alguien mirando, en el paseo o como alfombra de juego.',
+      pie: 'Mantas: tamaños que repiten varias guías de tejido. Seguridad: Academia Estadounidense de Pediatría.',
+      grupos: [['Bebé', [['Mantita de apego', 'Para llevar en la mano', [30, 30]], ['Cochecito o sillita', 'Tapa las piernas sin arrastrar', [75, 90]], ['Arrullo', 'Cuadrada, para envolver o recibir', [90, 90]], ['Para todo uso', 'La más versátil para regalar', [75, 100]], ['Cuna', 'A partir de 12 meses', [90, 120]]]],
+        ['Mayores', [['Cama infantil', '', [100, 150]], ['Sofá', '', [125, 150]]]],
+        ['Casa', [['Funda de cojín', 'Una cara', [45, 45]], ['Mantel individual', '', [45, 30]], ['Camino de mesa', '', [35, 140]]]]] },
+    bufandas: { nombre: 'Bufandas y chales', columnas: ['Ancho', 'Largo'], forma: 'rectangulo',
+      nota: 'Sin contar los flecos. Una regla fácil: la bufanda, tan larga como la altura de quien la lleva. En los chales triangulares, el ancho es el borde largo.',
+      pie: 'Tamaños habituales en guías de tejido; no hay una norma oficial.',
+      grupos: [['Bufandas', [['1 a 3 años', '', [10, 85]], ['4 a 7 años', '', [12, 105]], ['8 a 12 años', '', [14, 130]], ['Adolescente', '', [16, 145]], ['Persona adulta', '', [18, 165]], ['Larga, de dos vueltas', '', [20, 190]]]],
+        ['Cuellos cerrados, cosidos en aro', [['Cuello de una vuelta', '', [25, 80]], ['Cuello de dos vueltas', '', [25, 140]]]],
+        ['Chales', [['Estola', 'Rectangular', [45, 180]], ['Pañuelo triangular', '', [100, 50], 'triangulo'], ['Chal triangular mediano', '', [140, 70], 'triangulo'], ['Chal triangular grande', '', [180, 90], 'triangulo']]]] },
+  };
+  const PLANTILLA = (forma) => ({ canesu: 1, gorro: 0, triangulo: 2 }[forma] === undefined ? { columnas: 60, filas: 60 } : REDONDAS[{ canesu: 1, gorro: 0, triangulo: 2 }[forma]][2]);
+  function usarTalla(nombre, forma, [ancho, alto, cuello]) {
+    $('d-tallas').close();
+    const con = (d) => (cuello ? conCuello(d, Math.max(ancho * 0.2, Math.min(ancho * 0.9, cuello))) : d), objetivo = { ancho, alto };
+    if (vivo.forma === forma) {
+      confirmarCambio();
+      registrarMedidas(con({ ...vivo, objetivo }));
+      $('talla-aviso').textContent = `Medidas puestas: ${nombre}.`;
+      $('ver-tallas').focus();
+    } else {
+      empezarPieza(nombre, { ...PLANTILLA(forma), objetivo, ...(cuello ? { cuello: Math.round((cuello / ancho) * 10000) / 100 } : {}) }, M.enTelar(vivo) && forma !== 'rectangulo' ? 'agujas' : vivo.tecnica);
+      $('talla-aviso').textContent = `Pieza nueva con estas medidas: ${nombre}.`;
+    }
+  }
+  function mostrarTallas() {
+    const T = TALLAS_TIPICAS[document.querySelector('[name=talla-de]:checked').value];
+    $('tallas-nota').textContent = T.nota; $('tallas-pie').textContent = T.pie;
+    $('tallas-aviso').textContent = T.aviso ?? ''; $('tallas-aviso').hidden = !T.aviso;
+    const tabla = crearE('table'), cab = crearE('thead'), fc = crearE('tr');
+    for (const [i, x] of ['Talla', ...T.columnas, ''].entries()) { const th = crearE('th', '', i && i <= T.columnas.length ? `${x} (cm)` : x); th.scope = 'col'; if (!x) th.append(crearE('span', 'solo-lector', 'Acción')); fc.append(th); }
+    cab.append(fc); tabla.append(cab);
+    for (const [g, filas] of T.grupos) {
+      const cuerpo = crearE('tbody'), ft = crearE('tr'), th = crearE('th', 'grupo-talla', g);
+      th.colSpan = T.columnas.length + 2; th.scope = 'rowgroup';
+      ft.append(th); cuerpo.append(ft);
+      for (const [n, x, m, forma = T.forma] of filas) {
+        const f = crearE('tr'), nom = crearE('th', '', n), td = crearE('td'), aqui = vivo.forma === forma, b = crearE('button', 'boton discreto', aqui ? 'Usar' : 'Empezar'), completo = ['sueter', 'gorro'].includes(Object.keys(TALLAS_TIPICAS).find((k) => TALLAS_TIPICAS[k] === T)) ? `${T.forma === 'gorro' ? 'Gorro' : 'Canesú'}, ${g.toLowerCase()}, ${n}` : g === 'Bufandas' ? `Bufanda, ${n.toLowerCase()}` : g === 'Bebé' ? `Manta, ${n.toLowerCase()}` : n;
+        nom.scope = 'row';
+        if (x) nom.append(crearE('span', 'dato', x));
+        b.type = 'button';
+        b.setAttribute('aria-label', `${aqui ? 'Usar las medidas' : 'Empezar una pieza nueva'}: ${completo}`);
+        b.addEventListener('click', () => usarTalla(completo, forma, m));
+        td.append(b);
+        f.append(nom, ...m.map((v) => crearE('td', '', String(v))), td);
+        cuerpo.append(f);
+      }
+      tabla.append(cuerpo);
+    }
+    $('tallas-tabla').replaceChildren(tabla);
+  }
+  function abrirTallas() {
+    confirmarCambio();
+    document.querySelector(`[name=talla-de][value=${{ canesu: 'sueter', gorro: 'gorro', triangulo: 'bufandas' }[vivo.forma] ?? 'mantas'}]`).checked = true;
+    mostrarTallas();
+    $('d-tallas').showModal();
+    $('d-tallas').scrollTop = 0;
+  }
+  for (const r of document.getElementsByName('talla-de')) r.addEventListener('change', mostrarTallas);
+  for (const id of ['ver-tallas', 'ayuda-tallas']) $(id).addEventListener('click', () => { if ($('d-ayuda').open) $('d-ayuda').close(); abrirTallas(); });
+  $('cerrar-tallas').addEventListener('click', () => $('d-tallas').close());
+
   function mostrarPiezas() {
     const con = document.querySelector('[name=con]:checked').value;
     $('con-nota').textContent = CON_NOTA[con];

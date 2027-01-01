@@ -62,6 +62,12 @@
 - El cuello del canesú se pide en centímetros. Con el pecho y el brazo se calculan las tres medidas.
 - Pendiente: que alguien que teja canesús revise la holgura (8 cm de pecho, 4 de brazo) y las proporciones, sobre todo en tallas infantiles.
 
+## Hecho: duodécima entrega, medidas típicas
+- Tablas de canesú por talla, gorros, mantas y casa, y bufandas y chales. Cada fila se aplica a la pieza abierta o empieza una nueva.
+- Cuerpo: tallas del Craft Yarn Council (craftyarncouncil.com/standards). Cabeza infantil: medianas de la OMS. Mantas y bufandas: tamaños que repiten varias guías, sin norma oficial.
+- Las cifras se leyeron a través de un buscador, no en las páginas originales. Pendiente cotejarlas, sobre todo brazo y sisa de bebé, donde hay dos versiones publicadas.
+- Las medidas del canesú (A, B, C) las calcula la página; falta contrastarlas con patrones reales.
+
 ## Más adelante: aprender desde cero
 Una sección para principiantes, aparte del editor y enlazada desde la ayuda:
 - Dos agujas: montar, derecho, revés, aumentar, menguar, cerrar.
